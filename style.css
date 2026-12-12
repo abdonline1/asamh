@@ -1,12 +1,11 @@
-/* =====================================================
-   ASAMH
-   MAIN WEBSITE STYLE
-===================================================== */
+/* =========================================
+   ASAMH — PROFESSIONAL WEBSITE STYLE
+========================================= */
 
 * {
-    box-sizing: border-box;
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
 
 html {
@@ -14,999 +13,580 @@ html {
 }
 
 body {
-    background: #050812;
-    color: white;
     font-family: Arial, Helvetica, sans-serif;
+    background: #08090d;
+    color: #ffffff;
     min-height: 100vh;
 }
 
 
-/* =====================================================
-   BUTTONS
-===================================================== */
+/* =========================================
+   HEADER
+========================================= */
 
-button {
-    font-family: inherit;
-    cursor: pointer;
-    color: white;
-    border: none;
-}
-
-
-/* =====================================================
-   TOP BAR
-===================================================== */
-
-.topbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-
-    height: 76px;
+header {
+    width: 100%;
+    height: 72px;
+    background: rgba(8, 9, 13, 0.95);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 
     display: flex;
     align-items: center;
+    justify-content: space-between;
 
-    gap: 25px;
+    padding: 0 6%;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 
-    padding: 0 25px;
-
-    background: rgba(5, 8, 18, 0.94);
-
-    border-bottom: 1px solid #202944;
-
-    backdrop-filter: blur(15px);
-
-    z-index: 100;
+    backdrop-filter: blur(12px);
 }
 
 
-/* =====================================================
+/* =========================================
    LOGO
-===================================================== */
+========================================= */
 
 .logo {
-    font-size: 34px;
-    font-weight: 900;
-
-    letter-spacing: -2px;
-
-    color: white;
-
+    color: #ffffff;
     text-decoration: none;
 
-    white-space: nowrap;
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: 2px;
 }
 
 .logo span {
-    background: linear-gradient(
-        90deg,
-        #9c00ff,
-        #ff3bad
-    );
-
-    color: transparent;
-
-    background-clip: text;
+    color: #7c5cff;
 }
 
 
-/* =====================================================
-   MENU BUTTON
-===================================================== */
+/* =========================================
+   NAVIGATION
+========================================= */
 
-.menu-button {
-    display: none;
-
-    background: transparent;
-
-    font-size: 25px;
-}
-
-
-/* =====================================================
-   SEARCH
-===================================================== */
-
-.search-box {
-    position: relative;
-
-    flex: 1;
-
-    max-width: 520px;
-}
-
-.search-box input {
-    width: 100%;
-
-    height: 45px;
-
-    padding: 0 45px 0 15px;
-
-    border-radius: 13px;
-
-    border: 1px solid #2a3655;
-
-    background: #0d1324;
-
-    color: white;
-
-    outline: none;
-
-    font-size: 14px;
-}
-
-.search-box input:focus {
-    border-color: #8e35ff;
-}
-
-.search-box span {
-    position: absolute;
-
-    right: 15px;
-    top: 8px;
-
-    font-size: 24px;
-
-    color: #8d99b5;
-}
-
-
-/* =====================================================
-   TOP NAV
-===================================================== */
-
-.top-nav {
-    margin-left: auto;
-
+nav {
     display: flex;
-
-    gap: 5px;
+    align-items: center;
+    gap: 30px;
 }
 
-.top-nav button {
-    background: transparent;
+nav a {
+    color: #b9bbc7;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
 
-    padding: 10px 12px;
-
-    border-radius: 10px;
+    transition: 0.2s ease;
 }
 
-.top-nav button:hover {
-    background: #151d32;
-}
-
-.top-nav small {
-    background: #8e25ff;
-
-    border-radius: 8px;
-
-    padding: 2px 6px;
-
-    font-size: 10px;
+nav a:hover {
+    color: #ffffff;
 }
 
 
-/* =====================================================
-   SIDEBAR
-===================================================== */
-
-#sidebar {
-    position: fixed;
-
-    top: 76px;
-    bottom: 0;
-    left: 0;
-
-    width: 235px;
-
-    padding: 22px 14px;
-
-    background: #080c18;
-
-    border-right: 1px solid #202944;
-
-    overflow-y: auto;
-
-    z-index: 50;
-}
-
-#sidebar button {
-    width: 100%;
-
-    text-align: left;
-
-    background: transparent;
-
-    padding: 13px 15px;
-
-    margin: 2px 0;
-
-    border-radius: 10px;
-
-    font-size: 14px;
-}
-
-#sidebar button:hover {
-    background: linear-gradient(
-        90deg,
-        #7419ff,
-        #252c9d
-    );
-}
-
-#sidebar hr {
-    border: none;
-
-    border-top: 1px solid #202944;
-
-    margin: 20px 4px;
-}
-
-.category-title {
-    color: #737e98;
-
-    font-size: 11px;
-
-    padding: 0 15px 5px;
-
-    letter-spacing: 1px;
-}
-
-
-/* =====================================================
-   MAIN
-===================================================== */
-
-main {
-    margin-left: 235px;
-
-    padding: 105px 28px 50px;
-
-    max-width: 1650px;
-}
-
-
-/* =====================================================
-   HERO
-===================================================== */
-
-.hero {
-    min-height: 400px;
-
-    border-radius: 24px;
-
-    overflow: hidden;
-
-    position: relative;
-
-    border: 1px solid #29365a;
-
-    background:
-        linear-gradient(
-            100deg,
-            #10162d,
-            #190832 55%,
-            #071127
-        );
-}
-
-.hero::before {
-    content: "";
-
-    position: absolute;
-
-    inset: 0;
-
-    background:
-        linear-gradient(
-            90deg,
-            rgba(5, 8, 18, 0.95),
-            rgba(5, 8, 18, 0.25)
-        ),
-        url("hero.jpg");
-
-    background-size: cover;
-
-    background-position: center;
-
-    opacity: 0.9;
-}
-
-.hero-content {
-    position: relative;
-
-    padding: 60px 50px;
-
-    max-width: 650px;
-}
-
-.hero-small {
-    color: #c166ff;
-
-    font-weight: 900;
-
-    letter-spacing: 3px;
-}
-
-.hero h1 {
-    font-size: 62px;
-
-    line-height: 0.95;
-
-    margin: 15px 0;
-}
-
-.gradient-text {
-    background:
-        linear-gradient(
-            90deg,
-            white,
-            #b329ff,
-            #ff4fae
-        );
-
-    color: transparent;
-
-    background-clip: text;
-}
-
-.hero p {
-    color: #c2c9db;
-
-    line-height: 1.6;
-
-    margin-bottom: 20px;
-}
-
-
-/* =====================================================
+/* =========================================
    BUTTONS
-===================================================== */
+========================================= */
 
 .btn {
-    padding: 12px 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-    border-radius: 11px;
+    padding: 12px 22px;
 
-    background: #151e35;
+    border-radius: 10px;
+    border: none;
 
-    border: 1px solid #364364;
+    background: #7c5cff;
+    color: #ffffff;
 
-    font-weight: 800;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .btn:hover {
-    transform: translateY(-1px);
+    background: #6948f0;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(124, 92, 255, 0.25);
 }
 
-.primary {
-    background:
-        linear-gradient(
-            90deg,
-            #a400ff,
-            #4b57ff
-        );
-
-    border: none;
+.btn:active {
+    transform: scale(0.97);
 }
 
 
-/* =====================================================
-   SECTIONS
-===================================================== */
+/* =========================================
+   HERO
+========================================= */
 
-.section {
-    margin-top: 32px;
-}
+.hero {
+    min-height: 650px;
 
-.section-header {
     display: flex;
-
-    justify-content: space-between;
-
     align-items: center;
+    justify-content: center;
 
-    margin-bottom: 13px;
+    text-align: center;
+
+    padding: 80px 6%;
+
+    background:
+        radial-gradient(
+            circle at 50% 20%,
+            rgba(124, 92, 255, 0.20),
+            transparent 45%
+        ),
+        #08090d;
 }
 
-.section-header h2 {
-    font-size: 22px;
+.hero-content {
+    max-width: 900px;
 }
 
-.view-all {
-    background: transparent;
+.hero h1 {
+    font-size: clamp(45px, 7vw, 82px);
+    line-height: 1.05;
 
-    color: #bd6cff;
+    font-weight: 900;
+    letter-spacing: -3px;
 
-    font-weight: 800;
+    margin-bottom: 25px;
+}
+
+.hero h1 span {
+    color: #7c5cff;
+}
+
+.hero p {
+    color: #a8abb8;
+
+    font-size: 19px;
+    line-height: 1.7;
+
+    max-width: 650px;
+    margin: 0 auto 35px;
 }
 
 
-/* =====================================================
+/* =========================================
+   SECTION
+========================================= */
+
+section {
+    padding: 80px 6%;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.section-title h2 {
+    font-size: 38px;
+    font-weight: 850;
+    margin-bottom: 12px;
+}
+
+.section-title p {
+    color: #8f929f;
+}
+
+
+/* =========================================
    GAME GRID
-===================================================== */
+========================================= */
 
-.game-grid {
+.games {
+    max-width: 1250px;
+    margin: auto;
+
     display: grid;
+    grid-template-columns: repeat(3, 1fr);
 
-    grid-template-columns:
-        repeat(6, 1fr);
-
-    gap: 13px;
+    gap: 25px;
 }
 
 
-/* =====================================================
+/* =========================================
    GAME CARD
-===================================================== */
+========================================= */
 
 .game-card {
-    background: #0d1427;
+    background: #11131a;
 
-    border: 1px solid #222e4c;
+    border: 1px solid rgba(255, 255, 255, 0.08);
 
-    border-radius: 14px;
+    border-radius: 18px;
 
     overflow: hidden;
 
-    transition: 0.2s;
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .game-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-7px);
 
-    border-color: #8246d1;
+    border-color: rgba(124, 92, 255, 0.6);
 
     box-shadow:
-        0 15px 35px rgba(
-            110,
-            30,
-            200,
-            0.15
-        );
+        0 20px 50px rgba(0, 0, 0, 0.35);
 }
 
+
+/* =========================================
+   GAME IMAGE
+========================================= */
+
 .game-image {
-    height: 140px;
-
-    display: grid;
-
-    place-items: center;
-
-    font-size: 55px;
+    width: 100%;
+    height: 210px;
 
     background:
         linear-gradient(
             135deg,
-            #16264b,
-            #2a1037
+            #171923,
+            #27223f
         );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 22px;
+    font-weight: 800;
 }
+
+.game-image img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    display: block;
+}
+
+
+/* =========================================
+   GAME INFO
+========================================= */
 
 .game-info {
-    padding: 11px;
+    padding: 22px;
 }
 
-.game-title {
-    font-weight: 800;
-
-    white-space: nowrap;
-
-    overflow: hidden;
-
-    text-overflow: ellipsis;
+.game-info h3 {
+    font-size: 21px;
+    margin-bottom: 8px;
 }
 
-.game-meta {
-    font-size: 11px;
+.game-info p {
+    color: #9295a3;
+    font-size: 14px;
+    line-height: 1.6;
 
-    color: #8995b1;
-
-    margin-top: 5px;
-}
-
-.game-actions {
-    display: flex;
-
-    gap: 5px;
-
-    margin-top: 9px;
-}
-
-.mini-button {
-    background: #18213a;
-
-    padding: 7px 9px;
-
-    border-radius: 8px;
-
-    font-size: 12px;
-}
-
-.mini-button:hover {
-    background: #273352;
-}
-
-.favorite-active {
-    color: #ff63bb;
+    margin-bottom: 18px;
 }
 
 
-/* =====================================================
-   PAGE TITLE
-===================================================== */
+/* =========================================
+   SEARCH
+========================================= */
 
-.page-title {
-    font-size: 40px;
-
-    margin-bottom: 5px;
+.search-container {
+    max-width: 650px;
+    margin: 0 auto 40px;
 }
 
-.muted {
-    color: #8d99b5;
+#game-search {
+    width: 100%;
+
+    padding: 16px 20px;
+
+    border-radius: 12px;
+
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    background: #11131a;
+
+    color: #ffffff;
+
+    outline: none;
+
+    font-size: 15px;
+}
+
+#game-search::placeholder {
+    color: #777a87;
+}
+
+#game-search:focus {
+    border-color: #7c5cff;
+}
+
+
+/* =========================================
+   MEMBERSHIP
+========================================= */
+
+.membership {
+    max-width: 1100px;
+    margin: auto;
+
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 25px;
+}
+
+.membership-card {
+    background: #11131a;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    border-radius: 18px;
+
+    padding: 35px;
+
+    text-align: center;
+}
+
+.membership-card.featured {
+    border-color: #7c5cff;
+
+    box-shadow:
+        0 0 35px rgba(124, 92, 255, 0.12);
+}
+
+.membership-card h3 {
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.price {
+    font-size: 42px;
+    font-weight: 900;
 
     margin-bottom: 20px;
 }
 
+.price span {
+    color: #8f929f;
+    font-size: 15px;
+    font-weight: 500;
+}
 
-/* =====================================================
-   EMPTY
-===================================================== */
+.membership-card ul {
+    list-style: none;
 
-.empty {
-    padding: 55px;
+    margin: 25px 0;
+}
+
+.membership-card li {
+    color: #b5b7c2;
+
+    padding: 9px 0;
+}
+
+
+/* =========================================
+   FOOTER
+========================================= */
+
+footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+    padding: 35px 6%;
 
     text-align: center;
 
-    border: 1px dashed #34405e;
+    color: #70737f;
 
-    border-radius: 15px;
+    background: #06070a;
+}
 
-    color: #8995b1;
+footer p {
+    font-size: 14px;
 }
 
 
-/* =====================================================
-   MODAL
-===================================================== */
+/* =========================================
+   MOBILE MENU BUTTON
+========================================= */
 
-.modal {
+.menu-button {
     display: none;
 
-    position: fixed;
-
-    inset: 0;
-
-    background: rgba(0, 0, 0, 0.75);
-
-    z-index: 500;
-
-    align-items: center;
-
-    justify-content: center;
-
-    padding: 15px;
-}
-
-.modal.show {
-    display: flex;
-}
-
-.modal-box {
-    position: relative;
-
-    width: min(700px, 100%);
-
-    max-height: 92vh;
-
-    overflow-y: auto;
-
-    background: #0b1123;
-
-    border: 1px solid #38456d;
-
-    border-radius: 20px;
-
-    padding: 25px;
-
-    box-shadow:
-        0 25px 100px black;
-}
-
-.close-button {
-    position: absolute;
-
-    right: 13px;
-
-    top: 7px;
-
-    background: transparent;
-
-    font-size: 30px;
-
-    color: #aab4cd;
-}
-
-
-/* =====================================================
-   ACCOUNT
-===================================================== */
-
-.panel {
-    background: #10182d;
-
-    border: 1px solid #293653;
-
-    padding: 18px;
-
-    border-radius: 13px;
-
-    margin-top: 15px;
-}
-
-.input {
-    width: 100%;
-
-    padding: 12px;
-
-    margin: 7px 0 12px;
-
-    background: #080d1b;
-
-    border: 1px solid #2d3a5a;
+    background: none;
+    border: none;
 
     color: white;
 
-    border-radius: 9px;
-}
+    font-size: 28px;
 
-.membership {
-    display: flex;
-
-    justify-content: space-between;
-
-    align-items: center;
-
-    padding: 15px;
-
-    border: 1px solid #293653;
-
-    border-radius: 11px;
-
-    margin: 9px 0;
-}
-
-.coins {
-    color: #ffd84d;
-
-    font-weight: 900;
+    cursor: pointer;
 }
 
 
-/* =====================================================
-   COLOR RUSH
-===================================================== */
+/* =========================================
+   RESPONSIVE — TABLET
+========================================= */
 
-.score-bar {
-    display: flex;
+@media (max-width: 900px) {
 
-    justify-content: space-between;
-
-    background: #111a30;
-
-    padding: 13px;
-
-    border-radius: 10px;
-
-    margin: 15px 0;
-}
-
-.color-buttons {
-    display: grid;
-
-    grid-template-columns:
-        1fr 1fr;
-
-    gap: 12px;
-}
-
-.color-button {
-    height: 115px;
-
-    border-radius: 16px;
-
-    border: 3px solid rgba(
-        255,
-        255,
-        255,
-        0.35
-    );
-}
-
-.color-button:hover {
-    transform: scale(1.02);
-}
-
-
-/* =====================================================
-   SPEED RUSH
-===================================================== */
-
-.race {
-    height: 370px;
-
-    position: relative;
-
-    overflow: hidden;
-
-    border-radius: 18px;
-
-    background: #292d39;
-
-    margin: 18px 0;
-}
-
-.road {
-    position: absolute;
-
-    left: 20%;
-
-    right: 20%;
-
-    height: 100%;
-
-    background:
-        repeating-linear-gradient(
-            #2e3340 0 65px,
-            #252936 65px 130px
-        );
-
-    animation:
-        roadMove 0.8s
-        linear
-        infinite;
-
-    border-left:
-        3px dashed
-        rgba(255,255,255,0.4);
-
-    border-right:
-        3px dashed
-        rgba(255,255,255,0.4);
-}
-
-.car {
-    position: absolute;
-
-    bottom: 25px;
-
-    font-size: 68px;
-
-    z-index: 2;
-
-    left: 50%;
-
-    transform:
-        translateX(-50%);
-}
-
-.enemy {
-    position: absolute;
-
-    top: -70px;
-
-    font-size: 55px;
-}
-
-@keyframes roadMove {
-
-    from {
-        background-position:
-            0 0;
+    .games {
+        grid-template-columns: repeat(2, 1fr);
     }
 
-    to {
-        background-position:
-            0 130px;
+    .membership {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        min-height: 550px;
     }
 
 }
 
 
-/* =====================================================
-   TOAST
-===================================================== */
+/* =========================================
+   RESPONSIVE — PHONE
+========================================= */
 
-#toast {
-    position: fixed;
+@media (max-width: 650px) {
 
-    right: 20px;
-
-    bottom: 20px;
-
-    background: #151e35;
-
-    border: 1px solid #435077;
-
-    border-radius: 11px;
-
-    padding: 12px 17px;
-
-    z-index: 1000;
-
-    opacity: 0;
-
-    transform:
-        translateY(10px);
-
-    transition: 0.2s;
-}
-
-#toast.show {
-    opacity: 1;
-
-    transform: none;
-}
-
-
-/* =====================================================
-   TABLET
-===================================================== */
-
-@media (max-width: 1100px) {
-
-    .game-grid {
-        grid-template-columns:
-            repeat(4, 1fr);
-    }
-
-}
-
-
-/* =====================================================
-   MOBILE
-===================================================== */
-
-@media (max-width: 750px) {
-
-    .topbar {
+    header {
         height: 64px;
+        padding: 0 5%;
+    }
 
-        padding: 0 12px;
+    .logo {
+        font-size: 23px;
+    }
 
-        gap: 10px;
+    nav {
+        display: none;
+
+        position: absolute;
+
+        top: 64px;
+        left: 0;
+
+        width: 100%;
+
+        background: #0c0d12;
+
+        padding: 20px;
+
+        flex-direction: column;
+
+        gap: 20px;
+
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    nav.active {
+        display: flex;
     }
 
     .menu-button {
         display: block;
     }
 
-    .logo {
-        font-size: 25px;
-    }
-
-    .search-box {
-        position: absolute;
-
-        top: 72px;
-
-        left: 12px;
-
-        right: 12px;
-
-        max-width: none;
-    }
-
-    .search-box input {
-        height: 42px;
-    }
-
-    .top-nav button {
-        font-size: 0;
-
-        padding: 8px;
-    }
-
-    .top-nav button:first-child::before {
-        content: "🎮";
-
-        font-size: 20px;
-    }
-
-    .top-nav button:nth-child(2)::before {
-        content: "♡";
-
-        font-size: 22px;
-    }
-
-    .top-nav button:nth-child(3)::before {
-        content: "👤";
-
-        font-size: 20px;
-    }
-
-    #sidebar {
-        top: 64px;
-
-        left: -245px;
-
-        transition: 0.25s;
-
-        box-shadow:
-            20px 0 60px black;
-    }
-
-    #sidebar.open {
-        left: 0;
-    }
-
-    main {
-        margin-left: 0;
-
-        padding:
-            125px
-            12px
-            35px;
-    }
-
     .hero {
-        min-height: 430px;
-    }
-
-    .hero-content {
-        padding:
-            35px 23px;
+        padding: 70px 5%;
+        min-height: 520px;
     }
 
     .hero h1 {
-        font-size: 43px;
+        letter-spacing: -2px;
     }
 
     .hero p {
-        font-size: 14px;
+        font-size: 16px;
     }
 
-    .game-grid {
-        grid-template-columns:
-            repeat(2, 1fr);
-
-        gap: 9px;
+    section {
+        padding: 60px 5%;
     }
 
-    .game-image {
-        height: 105px;
-
-        font-size: 43px;
-    }
-
-    .page-title {
+    .section-title h2 {
         font-size: 30px;
     }
 
-    .race {
-        height: 320px;
+    .games {
+        grid-template-columns: 1fr;
+    }
+
+    .game-image {
+        height: 190px;
+    }
+
+    .membership {
+        grid-template-columns: 1fr;
+    }
+
+    .membership-card {
+        padding: 28px 20px;
     }
 
 }
 
 
-/* =====================================================
+/* =========================================
    SMALL PHONES
-===================================================== */
+========================================= */
 
-@media (max-width: 390px) {
+@media (max-width: 400px) {
 
     .hero h1 {
-        font-size: 37px;
+        font-size: 42px;
     }
 
-    .hero .btn {
+    .btn {
         width: 100%;
-
-        margin:
-            4px 0;
     }
 
+}
+/* =========================================
+   LEADERBOARD (TOP 3)
+========================================= */
+
+.leaderboard-box {
+    max-width: 650px;
+    margin: 25px auto 0;
+    background: #11131a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 20px 28px;
+}
+
+.leader-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 18px;
+}
+
+.leader-row:last-child {
+    border-bottom: none;
+}
+
+.leader-row strong {
+    color: #7c5cff;
+    font-size: 20px;
 }
