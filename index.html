@@ -1,80 +1,776 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>ASAMH — Login</title>
-
+    <title>ASAMH — Play. Compete. Discover.</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .game-grid {
+            max-width: 1250px;
+            margin: 30px auto 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+        .section-header {
+            max-width: 1250px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .small-title {
+            color: #7c5cff;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+        .game-category {
+            color: #7c5cff;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+        .play-button, .view-button, .category-grid button {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: none;
+            background: #7c5cff;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .play-button:hover, .view-button:hover, .category-grid button:hover {
+            background: #6948f0;
+            transform: translateY(-2px);
+        }
+        .category-grid {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .search input {
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #11131a;
+            color: #fff;
+            outline: none;
+        }
+        .leaderboard-box {
+            max-width: 650px;
+            margin: 25px auto 0;
+            background: #11131a;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 20px 28px;
+        }
+        .leader-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 18px;
+        }
+        .leader-row:last-child {
+            border-bottom: none;
+        }
+        .leader-row strong {
+            color: #7c5cff;
+            font-size: 20px;
+        }
+        #gameModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 18, 0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+        .modal-controls {
+            width: min(900px, 95%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .modal-controls input {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: #11131a;
+            color: #fff;
+            font-size: 15px;
+        }
+        #gameCanvas {
+            background: rgb(18, 20, 35);
+            border: 2px solid #7c5cff;
+            border-radius: 16px;
+            max-width: 100%;
+            max-height: 75vh;
+            cursor: pointer;
+        }
+        .game-hint {
+            color: #a8abb8;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+        }
+    </style>
 </head>
 
 <body>
 
-    <header class="topbar">
+<header class="navbar">
+    <a href="#home" class="logo">AS<span>AMH</span></a>
+    <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#games">Games</a>
+        <a href="#categories">Categories</a>
+        <a href="#leaderboard">Leaderboard</a>
+    </nav>
+    <div class="search">
+        <input type="text" id="searchInput" placeholder="Search games..." autocomplete="off">
+    </div>
+</header>
 
-        <a href="index.html" class="logo">
-            AS<span>AMH</span>
-        </a>
+<main>
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <p class="small-title">WELCOME TO ASAMH</p>
+            <h1>PLAY.<br>COMPETE.<br>DISCOVER.</h1>
+            <p class="hero-text">Discover games, beat high scores, and find something new to play.</p>
+            <a href="#games" class="btn">PLAY NOW</a>
+        </div>
+    </section>
 
-        <a
-            href="index.html"
-            class="btn"
-        >
-            ← Back to ASAMH
-        </a>
-
-    </header>
-
-
-    <main style="
-        margin-left:0;
-        min-height:100vh;
-        display:flex;
-        justify-content:center;
-        align-items:center;
-    ">
-
-        <div class="modal-box" style="
-            width:min(450px, 95%);
-        ">
-
-            <div style="
-                text-align:center;
-                margin-bottom:25px;
-            ">
-
-                <div style="
-                    font-size:55px;
-                ">
-                    🎮
-                </div>
-
-                <h1>
-                    Welcome to ASAMH
-                </h1>
-
-                <p class="muted">
-                    Log in or create your account.
-                </p>
-
+    <section id="games" class="section">
+        <div class="section-header">
+            <div>
+                <p class="small-title">DISCOVER</p>
+                <h2>Featured Games</h2>
             </div>
+            <button class="view-button" onclick="showAllGames()">VIEW ALL</button>
+        </div>
 
+        <div id="gameGrid" class="game-grid">
+            <article class="game-card" data-name="Color Rush" data-category="Arcade">
+                <div class="game-image color-rush"><span style="font-size: 64px;">🎨</span></div>
+                <div class="game-info">
+                    <div class="game-category">ARCADE</div>
+                    <h3>Color Rush</h3>
+                    <p>Klicke die Farbe, die als Wort geschrieben steht.</p>
+                    <button class="play-button" onclick="openGame('color')">▶ PLAY</button>
+                </div>
+            </article>
 
+            <article class="game-card" data-name="Speed Rush" data-category="Racing">
+                <div class="game-image speed-rush"><span style="font-size: 64px;">🏎️</span></div>
+                <div class="game-info">
+                    <div class="game-category">RACING</div>
+                    <h3>Speed Rush</h3>
+                    <p>Weiche den Autos auf der Autobahn aus.</p>
+                    <button class="play-button" onclick="openGame('speed')">▶ PLAY</button>
+                </div>
+            </article>
 
-          
+            <article class="game-card" data-name="Puzzle Master" data-category="Puzzle">
+                <div class="game-image puzzle"><span style="font-size: 64px;">🧩</span></div>
+                <div class="game-info">
+                    <div class="game-category">PUZZLE</div>
+                    <h3>Puzzle Master</h3>
+                    <p>Merke dir die Reihenfolge und klicke sie nach.</p>
+                    <button class="play-button" onclick="openGame('puzzle')">▶ PLAY</button>
+                </div>
+            </article>
 
+            <article class="game-card" data-name="Football Rush" data-category="Sports">
+                <div class="game-image sports"><span style="font-size: 64px;">⚽</span></div>
+                <div class="game-info">
+                    <div class="game-category">SPORTS</div>
+                    <h3>Football Rush</h3>
+                    <p>Triff die richtige Ecke und überliste den Torwart.</p>
+                    <button class="play-button" onclick="openGame('football')">▶ PLAY</button>
+                </div>
+            </article>
+        </div>
+    </section>
 
-            <!-- REGISTER -->
+    <section id="categories" class="section categories">
+        <div style="max-width: 1250px; margin: 0 auto;">
+            <p class="small-title">EXPLORE</p>
+            <h2>Categories</h2>
+            <div class="category-grid">
+                <button onclick="showAllGames()">🎮 All</button>
+                <button onclick="category('Racing')">🏎️ Racing</button>
+                <button onclick="category('Puzzle')">🧩 Puzzle</button>
+                <button onclick="category('Sports')">⚽ Sports</button>
+                <button onclick="category('Arcade')">🕹️ Arcade</button>
+            </div>
+        </div>
+    </section>
 
-            
+    <section id="leaderboard" class="section leaderboard">
+        <div style="text-align: center;">
+            <p class="small-title">COMPETE</p>
+            <h2>ASAMH Top 3 Leaderboard</h2>
+        </div>
+        <div id="leaderboardBox" class="leaderboard-box"></div>
+    </section>
+</main>
 
-    </main>
-<script src="color-rush.js"> </script>
+<div id="gameModal">
+    <div class="modal-controls">
+        <input type="text" id="playerNameInput" placeholder="Dein Spielername..." maxlength="16">
+        <div style="display: flex; gap: 10px;">
+            <button class="btn" onclick="restartCurrentGame()">🔄 Neustart</button>
+            <button class="btn" style="background: #e64646;" onclick="closeGame()">✖ Schließen</button>
+        </div>
+    </div>
+    <canvas id="gameCanvas" width="900" height="600"></canvas>
+    <p id="gameHint" class="game-hint"></p>
+</div>
 
-    
+<footer>
+    <div class="logo">AS<span>AMH</span></div>
+    <p>Play. Compete. Discover.</p>
+    <p class="copyright">© 2026 ASAMH</p>
+</footer>
+<script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const gameHint = document.getElementById("gameHint");
+
+    let currentGame = null;
+    let gameLoopId = null;
+    let timerInterval = null;
+    let score = 0;
+    let lives = 3;
+    let gameActive = false;
+
+    function getLeaderboard() {
+        try {
+            const saved = JSON.parse(localStorage.getItem("ASAMH_LEADERBOARD"));
+            if (Array.isArray(saved) && saved.length > 0) return saved;
+        } catch (e) {}
+
+        return [
+            { name: "Player 1", score: 1200 },
+            { name: "Player 2", score: 950 },
+            { name: "Player 3", score: 800 }
+        ];
+    }
+
+    function renderTop3Leaderboard() {
+        const box = document.getElementById("leaderboardBox");
+        if (!box) return;
+
+        const top3 = getLeaderboard()
+            .sort(function (a, b) { return b.score - a.score; })
+            .slice(0, 3);
+
+        const medals = ["🥇", "🥈", "🥉"];
+
+        box.innerHTML = top3.map(function (entry, index) {
+            return '<div class="leader-row"><span>' + medals[index] + ' ' + escapeHTML(entry.name) + '</span><strong>' + entry.score + '</strong></div>';
+        }).join("");
+    }
+
+    function saveHighscore(finalScore) {
+        if (finalScore <= 0) return;
+        const nameInput = document.getElementById("playerNameInput");
+        const playerName = (nameInput && nameInput.value.trim()) || localStorage.getItem("ASAMH_CURRENT_USER") || "Gast";
+
+        let list = getLeaderboard();
+        list.push({ name: playerName, score: finalScore });
+        list.sort(function (a, b) { return b.score - a.score; });
+        list = list.slice(0, 10);
+
+        localStorage.setItem("ASAMH_LEADERBOARD", JSON.stringify(list));
+        renderTop3Leaderboard();
+    }
+
+    function escapeHTML(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    function stopAllLoops() {
+        gameActive = false;
+        clearInterval(timerInterval);
+        cancelAnimationFrame(gameLoopId);
+    }
+
+    function openGame(gameId) {
+        currentGame = gameId;
+        const modal = document.getElementById("gameModal");
+        const nameInput = document.getElementById("playerNameInput");
+        const loggedUser = localStorage.getItem("ASAMH_CURRENT_USER");
+        if (loggedUser && nameInput && !nameInput.value) {
+            nameInput.value = loggedUser;
+        }
+        modal.style.display = "flex";
+        restartCurrentGame();
+    }
+
+    function restartCurrentGame() {
+        stopAllLoops();
+        score = 0;
+        lives = 3;
+        gameActive = true;
+
+        if (currentGame === "color") startColorRush();
+        else if (currentGame === "speed") startSpeedRush();
+        else if (currentGame === "puzzle") startPuzzleMaster();
+        else if (currentGame === "football") startFootballRush();
+    }
+
+    function closeGame() {
+        stopAllLoops();
+        document.getElementById("gameModal").style.display = "none";
+        renderTop3Leaderboard();
+    }
+
+    function showGameOver(titleText) {
+        stopAllLoops();
+        saveHighscore(score);
+
+        ctx.fillStyle = "rgba(18, 20, 35, 0.92)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#e64646";
+        ctx.font = "bold 54px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(titleText || "GAME OVER", canvas.width / 2, canvas.height / 2 - 30);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 32px Arial";
+        ctx.fillText("Endstand: " + score + " Punkte", canvas.width / 2, canvas.height / 2 + 30);
+    }
+
+    /* SPIEL 1: COLOR RUSH */
+    const CR_COLORS = {
+        "ROT": "rgb(230, 70, 70)",
+        "GRÜN": "rgb(70, 210, 120)",
+        "BLAU": "rgb(70, 130, 240)",
+        "GELB": "rgb(240, 200, 60)",
+        "LILA": "rgb(170, 90, 240)",
+        "ORANGE": "rgb(240, 140, 60)"
+    };
+    let crButtons = [];
+    let crTargetWord = "";
+    let crTargetColor = "#ffffff";
+    let crCombo = 0;
+    let crTime = 60;
+
+    function startColorRush() {
+        gameHint.textContent = "Klicke auf das farbige Quadrat, das zum geschriebenen WORT passt!";
+        crCombo = 0;
+        crTime = 60;
+        createCrButtons();
+        drawColorRush();
+
+        timerInterval = setInterval(function () {
+            crTime--;
+            if (crTime <= 0 || lives <= 0) {
+                showGameOver("ZEIT ABGELAUFEN!");
+            } else {
+                drawColorRush();
+            }
+        }, 1000);
+    }
+
+    function createCrButtons() {
+        const size = 150;
+        const gap = 25;
+        crButtons = [];
+
+        const keys = Object.keys(CR_COLORS);
+        const shuffled = keys.slice().sort(function () { return 0.5 - Math.random(); }).slice(0, 4);
+
+        crTargetWord = shuffled[Math.floor(Math.random() * shuffled.length)];
+        const wrongColors = shuffled.filter(function (k) { return k !== crTargetWord; }).map(function (k) { return CR_COLORS[k]; });
+        crTargetColor = wrongColors[Math.floor(Math.random() * wrongColors.length)];
+
+        const pos = [
+            { x: canvas.width / 2 - size - gap / 2, y: canvas.height / 2 - size - gap / 2 + 40 },
+            { x: canvas.width / 2 + gap / 2, y: canvas.height / 2 - size - gap / 2 + 40 },
+            { x: canvas.width / 2 - size - gap / 2, y: canvas.height / 2 + gap / 2 + 40 },
+            { x: canvas.width / 2 + gap / 2, y: canvas.height / 2 + gap / 2 + 40 }
+        ];
+
+        shuffled.forEach(function (name, i) {
+            crButtons.push({ name: name, color: CR_COLORS[name], x: pos[i].x, y: pos[i].y, w: size, h: size });
+        });
+    }
+
+    function drawColorRush() {
+        ctx.fillStyle = "rgb(18, 20, 35)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 24px Arial";
+        ctx.textAlign = "left";
+        ctx.fillText("Score: " + score, 30, 40);
+
+        ctx.fillStyle = "rgb(240, 200, 60)";
+        ctx.fillText("Combo: x" + crCombo, 30, 75);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.fillText("Zeit: " + crTime + "s", canvas.width / 2, 40);
+
+        ctx.fillStyle = "rgb(230, 70, 70)";
+        ctx.textAlign = "right";
+        ctx.fillText("Leben: " + lives, canvas.width - 30, 40);
+
+        ctx.fillStyle = crTargetColor;
+        ctx.font = "bold 64px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(crTargetWord, canvas.width / 2, 145);
+
+        crButtons.forEach(function (btn) {
+            ctx.fillStyle = btn.color;
+            ctx.fillRect(btn.x, btn.y, btn.w, btn.h);
+        });
+    }
+    /* SPIEL 2: SPEED RUSH (RACING) */
+    let carLane = 1;
+    let enemies = [];
+    let roadOffset = 0;
+    let speedVal = 6;
+
+    function startSpeedRush() {
+        gameHint.textContent = "Steuerung: Pfeiltasten Links / Rechts oder links / rechts ins Spielfeld klicken!";
+        carLane = 1;
+        enemies = [];
+        speedVal = 6;
+
+        timerInterval = setInterval(function () {
+            if (!gameActive) return;
+            const lane = Math.floor(Math.random() * 3);
+            enemies.push({ lane: lane, y: -120 });
+            speedVal += 0.15;
+        }, 950);
+
+        function loopSpeed() {
+            if (!gameActive) return;
+            roadOffset = (roadOffset + speedVal) % 60;
+
+            ctx.fillStyle = "#181b28";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const roadX = 250;
+            const roadW = 400;
+            ctx.fillStyle = "#262a3d";
+            ctx.fillRect(roadX, 0, roadW, canvas.height);
+
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 4;
+            ctx.setLineDash([30, 30]);
+            ctx.lineDashOffset = -roadOffset;
+            [roadX + roadW / 3, roadX + (roadW * 2) / 3].forEach(function (lx) {
+                ctx.beginPath();
+                ctx.moveTo(lx, 0);
+                ctx.lineTo(lx, canvas.height);
+                ctx.stroke();
+            });
+            ctx.setLineDash([]);
+
+            const laneCenters = [roadX + 66, roadX + 200, roadX + 333];
+            const playerX = laneCenters[carLane] - 30;
+            const playerY = canvas.height - 130;
+            ctx.fillStyle = "#7c5cff";
+            ctx.fillRect(playerX, playerY, 60, 100);
+            ctx.fillStyle = "#c8bfff";
+            ctx.fillRect(playerX + 10, playerY + 15, 40, 25);
+
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                enemies[i].y += speedVal;
+                const ex = laneCenters[enemies[i].lane] - 30;
+                ctx.fillStyle = "#e64646";
+                ctx.fillRect(ex, enemies[i].y, 60, 100);
+
+                if (enemies[i].lane === carLane && enemies[i].y + 100 > playerY && enemies[i].y < playerY + 100) {
+                    showGameOver("CRASH!");
+                    return;
+                }
+
+                if (enemies[i].y > canvas.height) {
+                    enemies.splice(i, 1);
+                    score += 25;
+                }
+            }
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 26px Arial";
+            ctx.textAlign = "left";
+            ctx.fillText("Score: " + score, 30, 45);
+
+            gameLoopId = requestAnimationFrame(loopSpeed);
+        }
+        loopSpeed();
+    }
+
+    /* SPIEL 3: PUZZLE MASTER */
+    let pzSequence = [];
+    let pzUserStep = 0;
+    let pzShowing = false;
+    let pzActiveTile = -1;
+    const pzColors = ["#e64646", "#46d278", "#4682f0", "#f0c83c"];
+
+    function startPuzzleMaster() {
+        gameHint.textContent = "Schau dir die leuchtenden Felder an und klicke sie in derselben Reihenfolge!";
+        pzSequence = [];
+        nextPuzzleRound();
+    }
+
+    function nextPuzzleRound() {
+        pzUserStep = 0;
+        pzSequence.push(Math.floor(Math.random() * 4));
+        pzShowing = true;
+        let step = 0;
+
+        drawPuzzleBoard();
+
+        const seqTimer = setInterval(function () {
+            if (!gameActive) {
+                clearInterval(seqTimer);
+                return;
+            }
+            if (step < pzSequence.length) {
+                pzActiveTile = pzSequence[step];
+                drawPuzzleBoard();
+                setTimeout(function () {
+                    pzActiveTile = -1;
+                    drawPuzzleBoard();
+                }, 400);
+                step++;
+            } else {
+                clearInterval(seqTimer);
+                pzShowing = false;
+                drawPuzzleBoard();
+            }
+        }, 700);
+    }
+
+    function drawPuzzleBoard() {
+        ctx.fillStyle = "rgb(18, 20, 35)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 26px Arial";
+        ctx.textAlign = "left";
+        ctx.fillText("Score: " + score, 30, 45);
+
+        ctx.textAlign = "center";
+        ctx.fillText(pzShowing ? "Merke dir die Reihenfolge..." : "Du bist dran!", canvas.width / 2, 85);
+
+        const size = 160;
+        const gap = 25;
+        const startX = canvas.width / 2 - size - gap / 2;
+        const startY = canvas.height / 2 - size - gap / 2 + 30;
+
+        for (let i = 0; i < 4; i++) {
+            const col = i % 2;
+            const row = Math.floor(i / 2);
+            const x = startX + col * (size + gap);
+            const y = startY + row * (size + gap);
+
+            ctx.fillStyle = pzColors[i];
+            ctx.globalAlpha = (pzActiveTile === i) ? 1.0 : 0.35;
+            ctx.fillRect(x, y, size, size);
+            ctx.globalAlpha = 1.0;
+        }
+    }
+
+    /* SPIEL 4: FOOTBALL RUSH */
+    let fbKeeperPos = 1;
+    let fbMessage = "Wähle eine Ecke im Tor!";
+
+    function startFootballRush() {
+        gameHint.textContent = "Klicke auf LINKS, MITTE oder RECHTS im Tor, um zu schießen!";
+        fbKeeperPos = 1;
+        fbMessage = "Wähle eine Ecke im Tor!";
+        drawFootballPitch();
+    }
+
+    function drawFootballPitch() {
+        ctx.fillStyle = "#143d24";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const goalX = 180;
+        const goalY = 140;
+        const goalW = 540;
+        const goalH = 220;
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 8;
+        ctx.strokeRect(goalX, goalY, goalW, goalH);
+
+        const zoneW = goalW / 3;
+        const labels = ["LINKS", "MITTE", "RECHTS"];
+        for (let i = 0; i < 3; i++) {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+            ctx.fillRect(goalX + i * zoneW + 5, goalY + 5, zoneW - 10, goalH - 10);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 22px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(labels[i], goalX + i * zoneW + zoneW / 2, goalY + 45);
+        }
+
+        const keeperX = goalX + fbKeeperPos * zoneW + zoneW / 2 - 35;
+        ctx.fillStyle = "#f0c83c";
+        ctx.fillRect(keeperX, goalY + 80, 70, 130);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(canvas.width / 2, 480, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 26px Arial";
+        ctx.textAlign = "left";
+        ctx.fillText("Score: " + score, 30, 45);
+
+        ctx.fillStyle = "#e64646";
+        ctx.textAlign = "right";
+        ctx.fillText("Schüsse übrig: " + lives, canvas.width - 30, 45);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.fillText(fbMessage, canvas.width / 2, 95);
+    }
+
+    /* KLICK- & TASTATUR-EVENTS */
+    canvas.addEventListener("click", function (e) {
+        if (!gameActive) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+        if (currentGame === "color") {
+            for (let j = 0; j < crButtons.length; j++) {
+                const btn = crButtons[j];
+                if (clickX >= btn.x && clickX <= btn.x + btn.w && clickY >= btn.y && clickY <= btn.y + btn.h) {
+                    if (btn.name === crTargetWord) {
+                        crCombo++;
+                        score += 10 * crCombo;
+                    } else {
+                        crCombo = 0;
+                        lives--;
+                    }
+                    if (lives <= 0) showGameOver("KEINE LEBEN MEHR!");
+                    else {
+                        createCrButtons();
+                        drawColorRush();
+                    }
+                    break;
+                }
+            }
+        } else if (currentGame === "speed") {
+            if (clickX < canvas.width / 2 && carLane > 0) carLane--;
+            else if (clickX >= canvas.width / 2 && carLane < 2) carLane++;
+        } else if (currentGame === "puzzle" && !pzShowing) {
+            const size = 160;
+            const gap = 25;
+            const startX = canvas.width / 2 - size - gap / 2;
+            const startY = canvas.height / 2 - size - gap / 2 + 30;
+
+            for (let i = 0; i < 4; i++) {
+                const col = i % 2;
+                const row = Math.floor(i / 2);
+                const x = startX + col * (size + gap);
+                const y = startY + row * (size + gap);
+
+                if (clickX >= x && clickX <= x + size && clickY >= y && clickY <= y + size) {
+                    pzActiveTile = i;
+                    drawPuzzleBoard();
+                    setTimeout(function () { pzActiveTile = -1; if (gameActive) drawPuzzleBoard(); }, 200);
+
+                    if (i === pzSequence[pzUserStep]) {
+                        pzUserStep++;
+                        if (pzUserStep === pzSequence.length) {
+                            score += pzSequence.length * 30;
+                            setTimeout(nextPuzzleRound, 500);
+                        }
+                    } else {
+                        showGameOver("FALSCHE REIHENFOLGE!");
+                    }
+                    break;
+                }
+            }
+        } else if (currentGame === "football") {
+            const goalX = 180;
+            const goalY = 140;
+            const goalW = 540;
+            const goalH = 220;
+
+            if (clickX >= goalX && clickX <= goalX + goalW && clickY >= goalY && clickY <= goalY + goalH) {
+                const chosenCorner = Math.floor((clickX - goalX) / (goalW / 3));
+                fbKeeperPos = Math.floor(Math.random() * 3);
+
+                if (chosenCorner !== fbKeeperPos) {
+                    score += 100;
+                    fbMessage = "⚽ TOR! +100 Punkte!";
+                } else {
+                    lives--;
+                    fbMessage = "🧤 GEHALTEN!";
+                }
+
+                if (lives <= 0) {
+                    drawFootballPitch();
+                    setTimeout(function () { showGameOver("ELFMETERSCHIESSEN BEENDET"); }, 600);
+                } else {
+                    drawFootballPitch();
+                }
+            }
+        }
+    });
+
+    document.addEventListener("keydown", function (e) {
+        if (!gameActive || currentGame !== "speed") return;
+        if (e.key === "ArrowLeft" && carLane > 0) carLane--;
+        if (e.key === "ArrowRight" && carLane < 2) carLane++;
+    });
+
+    function category(catName) {
+        document.querySelectorAll(".game-card").forEach(function (card) {
+            card.style.display = (!catName || card.dataset.category === catName) ? "" : "none";
+        });
+    }
+
+    function showAllGames() {
+        document.querySelectorAll(".game-card").forEach(function (card) {
+            card.style.display = "";
+        });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", function () {
+        const term = this.value.toLowerCase().trim();
+        document.querySelectorAll(".game-card").forEach(function (card) {
+            card.style.display = card.textContent.toLowerCase().includes(term) ? "" : "none";
+        });
+    });
+
+    renderTop3Leaderboard();
+</script>
 
 </body>
-
 </html>
