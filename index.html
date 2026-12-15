@@ -137,11 +137,12 @@
 
 <header class="navbar">
     <a href="#home" class="logo">AS<span>AMH</span></a>
-    <nav class="nav-links">
+       <nav class="nav-links">
         <a href="#home">Home</a>
         <a href="#games">Games</a>
         <a href="#categories">Categories</a>
         <a href="#leaderboard">Leaderboard</a>
+        <a href="login.html" id="navAuthBtn" style="background: #7c5cff; color: #fff; padding: 8px 16px; border-radius: 8px; font-weight: 700;">Login</a>
     </nav>
     <div class="search">
         <input type="text" id="searchInput" placeholder="Search games..." autocomplete="off">
@@ -770,6 +771,21 @@
     });
 
     renderTop3Leaderboard();
+    function checkLoginStatus() {
+        const currentUser = localStorage.getItem("ASAMH_CURRENT_USER");
+        const authBtn = document.getElementById("navAuthBtn");
+        if (currentUser && authBtn) {
+            authBtn.textContent = "👤 " + currentUser + " (Logout)";
+            authBtn.href = "#";
+            authBtn.style.background = "#2ea44f";
+            authBtn.onclick = function (e) {
+                e.preventDefault();
+                localStorage.removeItem("ASAMH_CURRENT_USER");
+                location.reload();
+            };
+        }
+    }
+    checkLoginStatus();
 </script>
 
 </body>
