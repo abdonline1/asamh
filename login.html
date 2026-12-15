@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Login Bereich</title>
+  <!-- Lädt Supabase automatisch -->
+  https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
+  <style>
+    body { font-family: sans-serif; max-width: 350px; margin: 50px auto; padding: 20px; }
+    input { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; }
+    button { width: 100%; padding: 10px; margin-top: 8px; cursor: pointer; border: none; color: white; font-weight: bold; }
+    .btn-login { background: #2ea44f; }
+    .btn-reg { background: #007bff; }
+    .btn-out { background: #d73a49; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. LOGIN & REGISTRIEREN BEREICH -->
+  <div id="auth-box">
+    <h2>Login / Registrieren</h2>
+    <input type="email" id="email" placeholder="Deine E-Mail">
+    <input type="password" id="password" placeholder="Passwort (mind. 6 Zeichen)">
+    <button class="btn-login" onclick="einloggen()">Einloggen</button>
+    <button class="btn-reg" onclick="registrieren()">Neuen Account erstellen</button>
+    <p id="nachricht" style="color: red;"></p>
+  </div>
+
+  <!-- 2. GEHEIMER BEREICH (NUR WENN EINGELOGGT) -->
+  <div id="geheim-box" style="display: none;">
+    <h2>Willkommen zurück!</h2>
+    <p>Du bist eingeloggt als: <strong id="user-email"></strong></p>
+    <p>Hier stehen deine geschützten Inhalte.</p>
+    <button class="btn-out" onclick="ausloggen()">Ausloggen</button>
+  </div>
+
+  <script>
+    // HIER DEINE ZWEI CODES VON SUPABASE EINFÜGEN:
+    const SUPABASE_URL = "https://dotdxvqfziryznnwmars.supabase.co/rest/v1/";
+    const SUPABASE_KEY = "";
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Registrieren
+    async function registrieren() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const { error } = await supabaseClient.auth.signUp({ email, password });
+
+      if (error) {
+        document.getElementById("nachricht").innerText = "Fehler: " + error.message;
+      } else {
+        document.getElementById("nachricht").style.color = "green";
+        document.getElementById("nachricht").innerText = "Account erstellt! Klicke jetzt auf Einloggen.";
+      }
+    }
+
+    // Einloggen
+    async function einloggen() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        document.getElementById("nachricht").style.color = "red";
+        document.getElementById("nachricht").innerText = "Fehler: " + error.message;
+      } else {
+        zeigeGeheimenBereich(data.user);
+      }
+    }
+
+    // Ausloggen
+    async function ausloggen() {
+      await supabaseClient.auth.signOut();
+      document.getElementById("auth-box").style.display = "block";
+      document.getElementById("geheim-box").style.display = "none";
+      document.getElementById("nachricht").innerText = "";
+    }
+
+    // Ansicht wechseln
+    function zeigeGeheimenBereich(user) {
+      document.getElementById("auth-box").style.display = "none";
+      document.getElementById("geheim-box").style.display = "block";
+      document.getElementById("user-email").innerText = user.email;
+    }
+
+    // Prüfen, ob Nutzer schon eingeloggt ist (z. B. nach Seite neu laden)
+    supabaseClient.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        zeigeGeheimenBereich(data.session.user);
+      }
+    });
+  </script>
+
+</body>
+</html>
