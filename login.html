@@ -77,15 +77,14 @@
       document.getElementById("geheim-box").style.display = "none";
       document.getElementById("nachricht").innerText = "";
     }
-
-    // Ansicht wechseln
+    // Ansicht wechseln & direkt zur Spiele-Seite weiterleiten
     function zeigeGeheimenBereich(user) {
-      document.getElementById("auth-box").style.display = "none";
-      document.getElementById("geheim-box").style.display = "block";
-      document.getElementById("user-email").innerText = user.email;
+      const spielerName = user.email.split("@")[0];
+      localStorage.setItem("ASAMH_CURRENT_USER", spielerName);
+      window.location.href = "index.html";
     }
 
-    // Prüfen, ob Nutzer schon eingeloggt ist (z. B. nach Seite neu laden)
+    // Prüfen, ob Nutzer schon eingeloggt ist
     supabaseClient.auth.getSession().then(({ data }) => {
       if (data.session) {
         zeigeGeheimenBereich(data.session.user);
