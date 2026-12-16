@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ASAMH — Play. Compete. Discover.</title>
     <link rel="stylesheet" href="style.css">
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         .game-grid {
             max-width: 1250px;
@@ -263,34 +264,42 @@
     let lives = 3;
     let gameActive = false;
 
-    function getLeaderboard() {
-        try {
-            const saved = JSON.parse(localStorage.getItem("ASAMH_LEADERBOARD"));
-            if (Array.isArray(saved) && saved.length > 0) return saved;
-        } catch (e) {}
+        const SUPABASE_URL = "https://" + "dotdxvqfziryznnwmars.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_7HJc2M6NxqO-MoIfFdwO5g__GuKS_dw";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        return [
-            { name: "Player 1", score: 1200 },
-            { name: "Player 2", score: 950 },
-            { name: "Player 3", score: 800 }
-        ];
-    }
-
-    function renderTop3Leaderboard() {
+    async function renderTop3Leaderboard() {
         const box = document.getElementById("leaderboardBox");
         if (!box) return;
 
-        const top3 = getLeaderboard()
-            .sort(function (a, b) { return b.score - a.score; })
-            .slice(0, 3);
+        const { data, error } = await supabaseClient
+            .from("Leaderboard")
+            .select("name, score")
+            .order("score", { ascending: false })
+            .limit(3);
+
+        if (error || !data || data.length === 0) {
+            box.innerHTML = '<div class="leader-row"><span>Noch keine weltweiten Rekorde</span><strong>0</strong></div>';
+            return;
+        }
 
         const medals = ["🥇", "🥈", "🥉"];
-
-        box.innerHTML = top3.map(function (entry, index) {
+        box.innerHTML = data.map(function (entry, index) {
             return '<div class="leader-row"><span>' + medals[index] + ' ' + escapeHTML(entry.name) + '</span><strong>' + entry.score + '</strong></div>';
         }).join("");
     }
 
+    async function saveHighscore(finalScore) {
+        if (finalScore <= 0) return;
+        const nameInput = document.getElementById("playerNameInput");
+        const playerName = (nameInput && nameInput.value.trim()) || localStorage.getItem("ASAMH_CURRENT_USER") || "Gast";
+
+        await supabaseClient
+            .from("Leaderboard")
+            .insert([{ name: playerName, score: finalScore }]);
+
+        renderTop3Leaderboard();
+    }
     function saveHighscore(finalScore) {
         if (finalScore <= 0) return;
         const nameInput = document.getElementById("playerNameInput");
