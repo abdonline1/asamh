@@ -300,19 +300,7 @@
 
         renderTop3Leaderboard();
     }
-    function saveHighscore(finalScore) {
-        if (finalScore <= 0) return;
-        const nameInput = document.getElementById("playerNameInput");
-        const playerName = (nameInput && nameInput.value.trim()) || localStorage.getItem("ASAMH_CURRENT_USER") || "Gast";
 
-        let list = getLeaderboard();
-        list.push({ name: playerName, score: finalScore });
-        list.sort(function (a, b) { return b.score - a.score; });
-        list = list.slice(0, 10);
-
-        localStorage.setItem("ASAMH_LEADERBOARD", JSON.stringify(list));
-        renderTop3Leaderboard();
-    }
 
     function escapeHTML(str) {
         const div = document.createElement("div");
