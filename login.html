@@ -6,15 +6,44 @@
   <!-- Lädt Supabase automatisch -->
    <!-- Lädt Supabase automatisch -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    body { font-family: sans-serif; max-width: 350px; margin: 50px auto; padding: 20px; }
-    input { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; }
-    button { width: 100%; padding: 10px; margin-top: 8px; cursor: pointer; border: none; color: white; font-weight: bold; }
-    .btn-login { background: #2ea44f; }
-    .btn-reg { background: #007bff; }
-    .btn-out { background: #d73a49; }
+   <style>
+    body {
+      background: #090b10;
+      color: #ffffff;
+      font-family: sans-serif;
+      max-width: 360px;
+      margin: 80px auto;
+      padding: 25px;
+    }
+    #auth-box {
+      background: #11131a;
+      border: 1px solid #7c5cff;
+      border-radius: 16px;
+      padding: 25px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      box-sizing: border-box;
+      border-radius: 10px;
+      border: 1px solid #2a2e3d;
+      background: #090b10;
+      color: #ffffff;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      color: #ffffff;
+      font-weight: bold;
+    }
+    .btn-login { background: #7c5cff; }
+    .btn-reg { background: #1e2230; border: 1px solid #7c5cff; }
   </style>
-</head>
 <body>
 
   <!-- 1. LOGIN & REGISTRIEREN BEREICH -->
