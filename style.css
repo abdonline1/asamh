@@ -592,18 +592,20 @@ footer p {
 }
 @media (max-width: 768px) {
     .navbar {
-        flex-wrap: wrap;
-        gap: 10px;
-        padding: 12px 16px;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: 12px 16px !important;
+    }
+
+    .nav-links,
+    .search {
+        display: none !important;
     }
 
     #navAuthBtn {
         display: inline-block !important;
-        order: 2;
-    }
-
-    .search {
-        width: 100%;
-        order: 3;
+        visibility: visible !important;
+        opacity: 1 !important;
     }
 }
