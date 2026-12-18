@@ -5,8 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#07090e">
     <meta name="description" content="ASAMH Formula Racer — a browser-based night race.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>ASAMH Formula Racer</title>
+    <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23070a0f%22/><path fill=%22%23d7ff54%22 d=%22M10 48 24 16h10l10 32H34l-2-8H20l-3 8zm13-16h7l-3-9zM48 16h7v32h-7z%22/></svg>">
+    <link rel="apple-touch-icon" href="./icons/racer-icon-192.png">
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
@@ -17,6 +21,7 @@
       <header class="masthead">
         <a class="brand" href="../index.html" aria-label="ASAMH home"><span>AS</span>AMH <i>RACING</i></a>
         <div class="session-label"><span class="live-dot"></span><span id="session-label">NIGHT CITY GRAND PRIX</span></div>
+        <button class="icon-button install-button" id="install-app" type="button" aria-label="Install ASAMH Formula Racer" title="Install game" hidden>↓</button>
         <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sound" title="Toggle sound">♫</button>
       </header>
 
@@ -184,11 +189,12 @@
 
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
       <div class="boot-error is-hidden" id="boot-error" role="alert">
-        <strong>3D ENGINE UNAVAILABLE</strong>
-        <span>The game could not load Three.js. Check your connection and reload this page.</span>
+        <strong>RACE COULD NOT START</strong>
+        <span>Reload the page. If the problem persists, try a browser with WebGL enabled.</span>
       </div>
       <footer class="game-footer"><span>ASAMH / FORMULA RACER</span><span>BUILT FOR THE NIGHT SHIFT</span></footer>
     </main>
     <script type="module" src="./src/boot.js"></script>
+    <script type="module" src="./src/pwa.js"></script>
   </body>
 </html>

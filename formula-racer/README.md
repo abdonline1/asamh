@@ -3,6 +3,8 @@
 A static, browser-based Three.js night-racing game. Open `index.html` through a local web server or publish this folder with GitHub Pages.
 
 The Three.js r170 runtime is vendored in `vendor/three/` under its MIT license so the game does not depend on a runtime CDN.
+On supported browsers, install it from the in-game install button or the browser's install menu. The service worker caches the game for offline use after its first successful load.
+On iPhone or iPad, use Safari's **Share → Add to Home Screen** action.
 
 ## Controls
 

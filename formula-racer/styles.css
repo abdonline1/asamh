@@ -124,6 +124,8 @@ button { color: inherit; }
   transition: border-color .2s, color .2s, background .2s;
 }
 .icon-button { width: 38px; height: 38px; border-radius: 50%; font-size: 18px; }
+.icon-button[hidden] { display: none; }
+.install-button { color: var(--lime); font-size: 20px; }
 .icon-button:hover, .hud-icon-button:hover, .close-button:hover { border-color: var(--lime); color: var(--lime); }
 
 .screen {
