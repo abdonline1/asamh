@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#07090e">
+    <meta name="description" content="ASAMH Formula Racer — a browser-based night race.">
+    <title>ASAMH Formula Racer</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23070a0f%22/><path fill=%22%23d7ff54%22 d=%22M10 48 24 16h10l10 32H34l-2-8H20l-3 8zm13-16h7l-3-9zM48 16h7v32h-7z%22/></svg>">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas id="world" aria-label="Three-dimensional Formula racing circuit"></canvas>
+      <div class="world-tint" aria-hidden="true"></div>
+
+      <header class="masthead">
+        <a class="brand" href="../index.html" aria-label="ASAMH home"><span>AS</span>AMH <i>RACING</i></a>
+        <div class="session-label"><span class="live-dot"></span><span id="session-label">NIGHT CITY GRAND PRIX</span></div>
+        <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sound" title="Toggle sound">♫</button>
+      </header>
+
+      <section class="menu-screen screen is-visible" id="menu-screen" aria-labelledby="menu-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span>ASAMH MOTORSPORT</span><span class="eyebrow-line"></span><span>SEASON 01</span></p>
+          <h1 id="menu-title">CHASE THE<br><em>NEON.</em></h1>
+          <p class="hero-description">A night race through a city that never lifts. Find your line, manage your energy, and bring it home.</p>
+          <div class="hero-stats">
+            <div><strong>08</strong><span>DRIVERS</span></div>
+            <div><strong>03</strong><span>LAPS</span></div>
+            <div><strong>01</strong><span>MISSION</span></div>
+          </div>
+          <div class="menu-actions">
+            <button class="primary-button" id="quick-race" type="button"><span>START QUICK RACE</span><b>↗</b></button>
+            <button class="menu-button" id="open-setup" type="button"><span class="menu-icon">⌁</span> CAR SETUP <span class="menu-arrow">↗</span></button>
+            <button class="menu-button" id="open-friends" type="button"><span class="menu-icon">◎</span> RACE FRIENDS <span class="menu-arrow">↗</span></button>
+            <button class="menu-button" id="open-leaderboard" type="button"><span class="menu-icon">≋</span> LEADERBOARD <span class="menu-arrow">↗</span></button>
+          </div>
+          <p class="menu-footnote">BEST EXPERIENCED WITH A CONTROLLER OR KEYBOARD</p>
+        </div>
+
+        <div class="hero-aside" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="aside-index">01 <span>/</span> 08</div>
+          <div class="aside-caption"><span class="caption-rule"></span><span>THE STREETS<br>ARE YOURS</span></div>
+          <div class="aside-coordinate">36°10' N &nbsp; 115°08' W</div>
+        </div>
+      </section>
+
+      <section class="race-hud is-hidden" id="race-hud" aria-label="Race dashboard">
+        <div class="hud-top">
+          <div class="hud-card position-card">
+            <span class="hud-label">POSITION</span>
+            <strong><span id="player-position">04</span><small> / 08</small></strong>
+          </div>
+          <div class="hud-card lap-card">
+            <span class="hud-label">LAP</span>
+            <strong><span id="current-lap">01</span><small> / 03</small></strong>
+          </div>
+          <div class="hud-card timer-card">
+            <span class="hud-label">RACE TIME</span>
+            <strong id="race-time">00:00.000</strong>
+          </div>
+        </div>
+        <div class="hud-top-actions">
+          <button class="hud-icon-button" id="camera-toggle" type="button" aria-label="Change camera" title="Change camera">◉</button>
+          <button class="hud-icon-button" id="pause-race" type="button" aria-label="Pause race" title="Pause race">Ⅱ</button>
+        </div>
+
+        <div class="minimap-panel">
+          <span class="hud-label">CIRCUIT MAP</span>
+          <canvas id="minimap" width="220" height="160" aria-label="Live circuit map"></canvas>
+          <div class="map-legend"><i class="legend-player"></i> YOU <i class="legend-rival"></i> RIVALS</div>
+        </div>
+
+        <div class="race-status">
+          <span id="race-message">LIGHTS OUT SOON</span>
+          <div class="status-divider"></div>
+          <button class="drs-toggle" id="drs-toggle" type="button" aria-pressed="false">DRS <b id="drs-status">STANDBY</b></button>
+        </div>
+
+        <div class="telemetry-panel">
+          <div class="telemetry-side">
+            <span class="hud-label">ERS ENERGY</span>
+            <div class="meter"><i id="ers-meter"></i></div>
+            <span class="meter-caption" id="ers-caption">100%</span>
+            <span class="hud-label tire-label">TIRE CONDITION</span>
+            <div class="meter tire-meter"><i id="tire-meter"></i></div>
+          </div>
+          <div class="speed-readout">
+            <div class="speed-line"><strong id="speed-value">000</strong><span>KM/H</span></div>
+            <div class="gear-line"><span>GEAR</span><strong id="gear-value">N</strong><span>RPM <b id="rpm-value">0</b></span></div>
+            <div class="rpm-meter"><i id="rpm-meter"></i></div>
+          </div>
+          <div class="telemetry-side telemetry-right">
+            <span class="hud-label">CAR CONDITION</span>
+            <div class="condition-value"><span id="damage-value">100</span><small>%</small></div>
+            <span class="meter-caption">BODYWORK</span>
+            <button class="boost-button" id="ers-button" type="button">ERS <b>HOLD</b></button>
+          </div>
+        </div>
+
+        <div class="touch-controls" id="touch-controls" aria-label="Touch driving controls">
+          <div class="steer-controls">
+            <button data-control="left" type="button" aria-label="Steer left">◀</button>
+            <button data-control="right" type="button" aria-label="Steer right">▶</button>
+          </div>
+          <button data-control="drs" type="button" aria-label="Toggle DRS">DRS</button>
+          <div class="pedal-controls">
+            <button data-control="brake" type="button">BRAKE</button>
+            <button data-control="throttle" type="button">THROTTLE</button>
+          </div>
+        </div>
+
+        <div class="race-help"><span>W / ↑</span> THROTTLE <span>S / ↓</span> BRAKE <span>A D / ← →</span> STEER <span>SHIFT</span> ERS <span>E</span> DRS <span>V</span> CAMERA <span>ESC</span> PAUSE</div>
+      </section>
+
+      <div class="race-countdown is-hidden" id="race-countdown" aria-live="assertive">
+        <p>GET READY</p>
+        <div class="start-lights" id="start-lights"><i></i><i></i><i></i><i></i><i></i></div>
+        <strong id="countdown-number">3</strong>
+      </div>
+
+      <section class="modal-layer is-hidden" id="setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+        <div class="modal-card">
+          <button class="close-button" data-close="setup-modal" type="button" aria-label="Close setup">×</button>
+          <p class="eyebrow">GARAGE / 01</p>
+          <h2 id="setup-title">CAR <em>SETUP</em></h2>
+          <p class="modal-intro">Tune your package for the long straights and tight city corners.</p>
+          <label class="setup-control">FRONT WING <span id="front-wing-value">5</span><input id="front-wing" type="range" min="1" max="10" value="5"></label>
+          <label class="setup-control">REAR WING <span id="rear-wing-value">6</span><input id="rear-wing" type="range" min="1" max="10" value="6"></label>
+          <label class="setup-control">BRAKE BIAS <span id="brake-bias-value">58%</span><input id="brake-bias" type="range" min="50" max="70" value="58"></label>
+          <div class="toggle-row"><div><strong>TRACTION CONTROL</strong><small>Reduce wheelspin on corner exit</small></div><button class="toggle is-on" id="traction-toggle" type="button" role="switch" aria-checked="true"><i></i></button></div>
+          <div class="toggle-row"><div><strong>ABS BRAKES</strong><small>Help prevent lock-ups under braking</small></div><button class="toggle is-on" id="abs-toggle" type="button" role="switch" aria-checked="true"><i></i></button></div>
+          <button class="primary-button modal-primary" id="save-setup" type="button"><span>SAVE & CONTINUE</span><b>↗</b></button>
+        </div>
+      </section>
+
+      <section class="modal-layer is-hidden" id="friends-modal" role="dialog" aria-modal="true" aria-labelledby="friends-title">
+        <div class="modal-card">
+          <button class="close-button" data-close="friends-modal" type="button" aria-label="Close friends challenge">×</button>
+          <p class="eyebrow">CHALLENGE / OPEN GRID</p>
+          <h2 id="friends-title">RACE <em>FRIENDS</em></h2>
+          <p class="modal-intro">Share a challenge link. Your friend races the same circuit and AI field, then compares their time with yours.</p>
+          <div class="challenge-code"><span>YOUR CHALLENGE CODE</span><strong id="challenge-code">AS-NEON-01</strong></div>
+          <button class="primary-button modal-primary" id="copy-challenge" type="button"><span>COPY CHALLENGE LINK</span><b>↗</b></button>
+          <p class="fine-print">Friend challenges are asynchronous. This static version stores records in this browser only; live multiplayer and a shared online leaderboard require a server.</p>
+        </div>
+      </section>
+
+      <section class="modal-layer is-hidden" id="leaderboard-modal" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+        <div class="modal-card leaderboard-modal-card">
+          <button class="close-button" data-close="leaderboard-modal" type="button" aria-label="Close leaderboard">×</button>
+          <p class="eyebrow">LOCAL RECORDS / YOUR DEVICE</p>
+          <h2 id="leaderboard-title">TIME <em>BOARD</em></h2>
+          <div class="leaderboard-head"><span>POS</span><span>DRIVER</span><span>RACE TIME</span></div>
+          <ol class="leaderboard-list" id="leaderboard-list"></ol>
+          <p class="fine-print">Times are saved locally in this browser. Finish a race to add your first result.</p>
+        </div>
+      </section>
+
+      <section class="modal-layer is-hidden" id="pause-modal" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="modal-card compact-modal">
+          <p class="eyebrow">SESSION PAUSED</p>
+          <h2 id="pause-title">TAKE A <em>BREATHER.</em></h2>
+          <button class="primary-button modal-primary" id="resume-race" type="button"><span>RESUME RACE</span><b>↗</b></button>
+          <button class="text-button" id="restart-race" type="button">RESTART RACE</button>
+          <button class="text-button" id="back-to-menu" type="button">BACK TO GARAGE</button>
+        </div>
+      </section>
+
+      <section class="modal-layer is-hidden" id="finish-modal" role="dialog" aria-modal="true" aria-labelledby="finish-title">
+        <div class="modal-card compact-modal">
+          <p class="eyebrow">CHEQUERED FLAG / CLASSIFIED</p>
+          <h2 id="finish-title">RACE <em>COMPLETE</em></h2>
+          <div class="finish-result"><span id="finish-position">P4</span><strong id="finish-time">00:00.000</strong><small id="finish-note">YOUR TIME HAS BEEN SAVED LOCALLY</small></div>
+          <label class="name-field">DRIVER NAME<input id="driver-name" maxlength="16" value="YOU" autocomplete="nickname"></label>
+          <button class="primary-button modal-primary" id="save-result" type="button"><span>SAVE RESULT</span><b>↗</b></button>
+          <button class="text-button" id="race-again" type="button">RACE AGAIN</button>
+          <button class="text-button" id="finish-to-menu" type="button">BACK TO GARAGE</button>
+        </div>
+      </section>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="boot-error is-hidden" id="boot-error" role="alert">
+        <strong>3D ENGINE UNAVAILABLE</strong>
+        <span>The game could not load Three.js. Check your connection and reload this page.</span>
+      </div>
+      <footer class="game-footer"><span>ASAMH / FORMULA RACER</span><span>BUILT FOR THE NIGHT SHIFT</span></footer>
+    </main>
+    <script type="module" src="./src/boot.js"></script>
+  </body>
+</html>
