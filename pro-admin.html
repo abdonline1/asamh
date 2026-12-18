@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090d">
+    <title>ASAMH Pro-Verwaltung</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+      .admin-page { min-height:calc(100vh - 72px); display:grid; place-items:center; padding:40px 6%; }
+      .admin-card { width:min(620px,100%); padding:clamp(28px,6vw,52px); border:1px solid rgba(124,92,255,.55); border-radius:20px; background:#11131a; }
+      .admin-card h1 { margin:10px 0; font-size:clamp(34px,7vw,54px); }
+      .admin-card p { color:#a8abb8; line-height:1.7; }
+      .admin-form { display:grid; gap:12px; margin-top:26px; }
+      .admin-form label { color:#b5b7c2; font-size:13px; font-weight:700; }
+      .admin-form input { width:100%; margin-top:8px; padding:13px 15px; border:1px solid rgba(255,255,255,.15); border-radius:10px; background:#090b10; color:#fff; }
+      .admin-actions { display:flex; flex-wrap:wrap; gap:10px; }
+      .admin-actions button { min-height:44px; padding:12px 16px; border:0; border-radius:9px; background:#7c5cff; color:#fff; font-weight:700; cursor:pointer; }
+      .admin-actions button.secondary { border:1px solid rgba(255,255,255,.18); background:transparent; }
+      .admin-actions button.danger { background:#7b2933; }
+      .admin-result { min-height:25px; padding:12px; border-radius:8px; color:#d5ffc0; background:rgba(69,145,54,.12); }
+      .admin-result[data-error="true"] { color:#ffb6bd; background:rgba(210,52,68,.12); }
+      .admin-status { color:#a994ff !important; font-size:12px; font-weight:700; letter-spacing:1px; }
+      .is-hidden { display:none !important; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="index.html">AS<span>AMH</span></a>
+      <a class="btn" href="pro.html">Zurück zu Pro</a>
+    </header>
+    <main class="admin-page">
+      <section class="admin-card">
+        <p class="small-title">ADMIN / MEMBERSHIPS</p>
+        <h1>PRO-ZUGANG <span style="color:#a994ff">VERWALTEN</span></h1>
+        <p>Trage die E-Mail-Adresse eines bestehenden ASAMH-Kontos ein. Die Änderung wird serverseitig geprüft und gespeichert.</p>
+        <p class="admin-status" id="admin-status">ADMIN-ROLLE WIRD GEPRÜFT …</p>
+        <form class="admin-form is-hidden" id="admin-form">
+          <label for="member-email">Konto-E-Mail</label>
+          <input id="member-email" type="email" autocomplete="email" maxlength="254" required>
+          <div class="admin-actions">
+            <button type="submit" data-action="grant">Pro freischalten</button>
+            <button type="button" class="secondary" data-action="status">Status prüfen</button>
+            <button type="button" class="danger" data-action="revoke">Pro entfernen</button>
+          </div>
+        </form>
+        <p class="admin-result" id="admin-result" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script type="module">
+      const client = window.asamhSupabase;
+      const status = document.querySelector("#admin-status");
+      const form = document.querySelector("#admin-form");
+      const emailInput = document.querySelector("#member-email");
+      const result = document.querySelector("#admin-result");
+      let isAdmin = false;
+
+      function showResult(text, isError = false) {
+        result.textContent = text;
+        result.dataset.error = String(isError);
+      }
+
+      async function perform(action) {
+        if (!isAdmin) throw new Error("Nur ein berechtigter ASAMH-Admin darf Pro verwalten.");
+        const email = emailInput.value.trim();
+        if (!email) throw new Error("Bitte gib die E-Mail-Adresse des Kontos ein.");
+        const { data, error } = await client.functions.invoke("manage-pro-access", {
+          body: { action, email }
+        });
+        if (error) {
+          let details = error.message;
+          try {
+            details = (await error.context.json()).error || details;
+          } catch {
+            // Some SDK errors do not include a JSON response body.
+          }
+          throw new Error(details);
+        }
+        if (data.error) throw new Error(data.error);
+        if (action === "status") {
+          showResult(`${data.email}: ${data.isPro ? "Pro ist aktiv" : "kein Pro-Zugang"}.`);
+        } else {
+          showResult(`${data.email}: Pro-Zugang ${data.isPro ? "freigeschaltet" : "entfernt"}.`);
+        }
+      }
+
+      try {
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) {
+          status.textContent = "Bitte zuerst als Administrator anmelden.";
+          location.replace("login.html?next=pro-admin.html");
+        } else {
+          const { data, error } = await client.rpc("is_asamh_admin");
+          if (error) throw error;
+          isAdmin = data === true;
+          if (!isAdmin) {
+            status.textContent = "Kein Admin-Zugang für dieses Konto.";
+            throw new Error("Dein Konto ist nicht als ASAMH-Admin eingetragen.");
+          }
+          status.textContent = "ADMIN-ZUGANG BESTÄTIGT";
+          form.classList.remove("is-hidden");
+        }
+      } catch (error) {
+        console.error("Could not verify ASAMH admin access:", error);
+        showResult(error.message || "Admin-Zugang konnte nicht geprüft werden.", true);
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        try {
+          await perform("grant");
+        } catch (error) {
+          console.error("Could not grant Pro access:", error);
+          showResult(error.message || "Pro konnte nicht freigeschaltet werden.", true);
+        }
+      });
+      form.querySelector('[data-action="status"]').addEventListener("click", async () => {
+        try {
+          await perform("status");
+        } catch (error) {
+          console.error("Could not read Pro status:", error);
+          showResult(error.message || "Status konnte nicht geprüft werden.", true);
+        }
+      });
+      form.querySelector('[data-action="revoke"]').addEventListener("click", async () => {
+        try {
+          await perform("revoke");
+        } catch (error) {
+          console.error("Could not revoke Pro access:", error);
+          showResult(error.message || "Pro konnte nicht entfernt werden.", true);
+        }
+      });
+    </script>
+  </body>
+</html>
