@@ -9,7 +9,6 @@ const miniMapCanvas = $("#minimap");
 const miniMapContext = miniMapCanvas.getContext("2d");
 const STORAGE_KEYS = {
   setup: "asamh.formula-racer.setup.v1",
-  records: "asamh.formula-racer.records.v1",
   driver: "asamh.formula-racer.driver.v1"
 };
 const controls = {
@@ -168,62 +167,100 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2400);
 }
 
-function getRecords() {
-  try {
-    const records = JSON.parse(localStorage.getItem(STORAGE_KEYS.records) ?? "[]");
-    if (!Array.isArray(records)) return [];
-    return records
-      .filter((record) => typeof record?.name === "string" && Number.isFinite(record?.time))
-      .sort((a, b) => a.time - b.time)
-      .slice(0, 10);
-  } catch (error) {
-    console.warn("Could not read local race records:", error);
-    return [];
-  }
-}
-
 function renderLeaderboard() {
   const list = $("#leaderboard-list");
   list.replaceChildren();
-  const records = getRecords();
-  if (records.length === 0) {
+  const client = window.asamhSupabase;
+  if (!client) {
     const empty = document.createElement("li");
     empty.className = "leaderboard-empty";
-    empty.textContent = "NO RECORDS YET — COMPLETE A RACE TO SET A TIME.";
+    empty.textContent = "LEADERBOARD UNAVAILABLE — CONNECT TO THE INTERNET.";
     list.append(empty);
     return;
   }
+  list.setAttribute("aria-busy", "true");
+  client
+    .from("formula_racer_records")
+    .select("driver_name, time_ms")
+    .order("time_ms", { ascending: true })
+    .limit(10)
+    .then(({ data, error }) => {
+      list.removeAttribute("aria-busy");
+      list.replaceChildren();
+      if (error) {
+        console.error("Could not load the worldwide Formula Racer leaderboard:", error);
+        const row = document.createElement("li");
+        row.className = "leaderboard-empty";
+        row.textContent = "COULD NOT LOAD WORLDWIDE TIMES — TRY AGAIN.";
+        list.append(row);
+        return;
+      }
+      if (!data?.length) {
+        const row = document.createElement("li");
+        row.className = "leaderboard-empty";
+        row.textContent = "NO WORLDWIDE TIMES YET — FINISH A RACE TO SET ONE.";
+        list.append(row);
+        return;
+      }
+      appendLeaderboardRows(list, data);
+    })
+    .catch((error) => {
+      list.removeAttribute("aria-busy");
+      console.error("Could not load the worldwide Formula Racer leaderboard:", error);
+      const row = document.createElement("li");
+      row.className = "leaderboard-empty";
+      row.textContent = "COULD NOT LOAD WORLDWIDE TIMES — TRY AGAIN.";
+      list.replaceChildren(row);
+    });
+}
+
+function appendLeaderboardRows(list, records) {
   records.forEach((record, index) => {
     const row = document.createElement("li");
     const position = document.createElement("span");
     const name = document.createElement("strong");
     const time = document.createElement("time");
     position.textContent = String(index + 1).padStart(2, "0");
-    name.textContent = record.name;
-    time.textContent = formatTime(record.time);
+    name.textContent = record.driver_name;
+    time.textContent = formatTime(record.time_ms / 1000);
     row.append(position, name, time);
     list.append(row);
   });
 }
 
-function saveRaceResult() {
+async function saveRaceResult() {
   if (!race?.finished || resultSaved) return;
   const name = ($("#driver-name").value.trim() || "YOU").slice(0, 16);
   $("#driver-name").value = name;
   try {
     localStorage.setItem(STORAGE_KEYS.driver, name);
-    const records = getRecords();
-    records.push({ name, time: race.finishTime, position: race.getPosition(), seed: currentSeed, date: new Date().toISOString() });
-    records.sort((a, b) => a.time - b.time);
-    localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(records.slice(0, 10)));
+    const client = window.asamhSupabase;
+    if (!client) throw new Error("Supabase authentication is unavailable.");
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData.session) {
+      showToast("SIGN IN TO SUBMIT A WORLDWIDE TIME");
+      $("#finish-note").textContent = "SIGN IN IS REQUIRED TO SAVE A WORLDWIDE TIME";
+      return;
+    }
+    const { data, error } = await client.rpc("submit_formula_racer_result", {
+      p_time_ms: Math.round(race.finishTime * 1000),
+      p_driver_name: name
+    });
+    if (error) throw error;
     resultSaved = true;
-    $("#finish-note").textContent = "SAVED TO YOUR LOCAL TIME BOARD";
-    $("#save-result span").textContent = "RESULT SAVED";
-    renderLeaderboard();
-    showToast("RACE RESULT SAVED");
+    const improved = data?.[0]?.updated === true;
+    $("#finish-note").textContent = improved
+      ? "NEW PERSONAL BEST — ADDED TO THE WORLDWIDE BOARD"
+      : "PERSONAL BEST UNCHANGED — WORLDWIDE BOARD NOT UPDATED";
+    $("#save-result span").textContent = improved ? "TIME SUBMITTED" : "PERSONAL BEST KEPT";
+    if (improved) showToast("NEW WORLDWIDE PERSONAL BEST");
+    else showToast("NO FASTER THAN YOUR BEST — BOARD UNCHANGED");
+    await renderLeaderboard();
   } catch (error) {
     console.error("Could not save this race result:", error);
-    showToast("RESULT COULD NOT BE SAVED IN THIS BROWSER");
+    showToast("TIME COULD NOT BE SUBMITTED — CHECK YOUR CONNECTION");
+    $("#finish-note").textContent = "TIME COULD NOT BE SUBMITTED — TRY AGAIN";
   }
 }
 
@@ -261,7 +298,7 @@ function createNewRace(seed) {
   for (const driver of race.roster) placeCar(driver.car, game.track, driver.distance, driver.lateral);
   resultSaved = false;
   $("#save-result span").textContent = "SAVE RESULT";
-  $("#finish-note").textContent = "SAVE TO ADD YOUR TIME TO THE LOCAL BOARD";
+  $("#finish-note").textContent = "SUBMIT YOUR TIME TO THE WORLDWIDE BOARD";
 }
 
 function startQuickRace(seed = randomSeed()) {
@@ -483,7 +520,7 @@ function setupEvents() {
     setModal("friends-modal", true);
   });
   $("#open-leaderboard").addEventListener("click", () => {
-    renderLeaderboard();
+    void renderLeaderboard();
     setModal("leaderboard-modal", true);
   });
 

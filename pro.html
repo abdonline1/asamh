@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090d">
+    <title>ASAMH Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+      .pro-page { min-height: calc(100vh - 72px); display:grid; place-items:center; padding:40px 6%; }
+      .pro-card { width:min(620px,100%); padding:clamp(28px,6vw,54px); border:1px solid rgba(124,92,255,.55); border-radius:20px; background:radial-gradient(circle at 85% 10%,rgba(124,92,255,.16),transparent 40%),#11131a; }
+      .pro-kicker { color:#a994ff; font-size:12px; font-weight:800; letter-spacing:2px; }
+      .pro-card h1 { margin:12px 0; font-size:clamp(42px,8vw,68px); }
+      .pro-copy,.pro-state { color:#b5b7c2; line-height:1.75; }
+      .pro-state { margin:24px 0; padding:16px; border:1px solid rgba(255,255,255,.1); border-radius:12px; background:rgba(255,255,255,.03); }
+      .pro-actions { display:flex; flex-wrap:wrap; gap:12px; }
+      .pro-actions a,.pro-actions button { min-height:44px; padding:12px 18px; border:0; border-radius:10px; background:#7c5cff; color:#fff; font-weight:700; text-decoration:none; cursor:pointer; }
+      .pro-actions .secondary { border:1px solid rgba(255,255,255,.16); background:transparent; }
+      .pro-message { min-height:24px; color:#ffb6bd; }
+      .is-hidden { display:none !important; }
+    </style>
+  </head>
+  <body data-auth-required="true" data-login-url="login.html">
+    <header>
+      <a class="logo" href="index.html">AS<span>AMH</span></a>
+      <a class="btn" href="index.html">Zurück zu ASAMH</a>
+      <button class="btn" type="button" data-site-logout data-login-url="login.html">Abmelden</button>
+    </header>
+    <main class="pro-page">
+      <section class="pro-card">
+        <p class="pro-kicker">ASAMH MEMBERSHIP</p>
+        <h1>ASAMH <span style="color:#a994ff">PRO</span></h1>
+        <p class="pro-copy">Formula Racer ist ein exklusives Pro-Spiel. Melde dich mit deinem ASAMH-Konto an, damit dein Zugang sicher geprüft werden kann.</p>
+        <div class="pro-state" id="pro-state" role="status">Pro-Zugang wird geprüft …</div>
+        <p class="pro-message" id="pro-message" role="alert"></p>
+        <div class="pro-actions">
+          <a id="login-link" href="login.html?next=pro.html">Einloggen</a>
+          <a id="race-link" class="is-hidden" href="formula-racer/">Formula Racer öffnen</a>
+          <a id="admin-link" class="secondary is-hidden" href="pro-admin.html">Pro-Mitglieder verwalten</a>
+          <a class="secondary" href="index.html">Zur Startseite</a>
+        </div>
+      </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script type="module" src="auth-ui.js"></script>
+    <script type="module">
+      const client = window.asamhSupabase;
+      const state = document.querySelector("#pro-state");
+      const message = document.querySelector("#pro-message");
+      const loginLink = document.querySelector("#login-link");
+      const raceLink = document.querySelector("#race-link");
+      const adminLink = document.querySelector("#admin-link");
+
+      try {
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) {
+          state.textContent = "Du bist nicht angemeldet. Melde dich an, um deinen Zugang zu prüfen.";
+          if (new URLSearchParams(location.search).has("locked")) {
+            message.textContent = "Formula Racer ist nur für Pro-Konten freigeschaltet.";
+          }
+        } else {
+          loginLink.classList.add("is-hidden");
+          const [proResult, adminResult] = await Promise.all([
+            client.rpc("has_pro_access"),
+            client.rpc("is_asamh_admin")
+          ]);
+          if (proResult.error) throw proResult.error;
+          if (adminResult.error) throw adminResult.error;
+          if (proResult.data) {
+            state.textContent = "Dein Pro-Zugang ist aktiv. Viel Erfolg auf der Strecke!";
+            raceLink.classList.remove("is-hidden");
+          } else {
+            state.textContent = "Für dieses Konto ist Pro noch nicht freigeschaltet.";
+          }
+          if (adminResult.data) adminLink.classList.remove("is-hidden");
+        }
+      } catch (error) {
+        console.error("Could not verify ASAMH Pro access:", error);
+        state.textContent = "Der Pro-Status konnte nicht geprüft werden.";
+        message.textContent = "Prüfe deine Verbindung und lade die Seite erneut.";
+      }
+    </script>
+  </body>
+</html>

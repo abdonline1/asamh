@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Login Bereich</title>
-  <!-- Lädt Supabase automatisch -->
-   <!-- Lädt Supabase automatisch -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-   <style>
+  <script src="supabase-client.js"></script>
+  <style>
     body {
       background: #090b10;
       color: #ffffff;
@@ -44,6 +44,7 @@
     .btn-login { background: #7c5cff; }
     .btn-reg { background: #1e2230; border: 1px solid #7c5cff; }
   </style>
+</head>
 <body>
 
   <!-- 1. LOGIN & REGISTRIEREN BEREICH -->
@@ -53,7 +54,7 @@
     <input type="password" id="password" placeholder="Passwort (mind. 6 Zeichen)">
     <button class="btn-login" onclick="einloggen()">Einloggen</button>
     <button class="btn-reg" onclick="registrieren()">Neuen Account erstellen</button>
-    <p id="nachricht" style="color: red;"></p>
+    <p id="nachricht" style="color: red;" role="status" aria-live="polite"></p>
   </div>
 
   <!-- 2. GEHEIMER BEREICH (NUR WENN EINGELOGGT) -->
@@ -65,11 +66,8 @@
   </div>
 
   <script>
-    // HIER DEINE ZWEI CODES VON SUPABASE EINFÜGEN:
-    const SUPABASE_URL ="https://dotdxvqfziryznnwmars.supabase.co";
-    const SUPABASE_KEY ="sb_publishable_7HJc2M6NxqO-MoIfFdwO5g__GuKS_dw";
-
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // Use the shared Supabase client configured for ASAMH.
+    const supabaseClient = window.asamhSupabase;
 
     // Registrieren
     async function registrieren() {
@@ -101,22 +99,37 @@
 
     // Ausloggen
     async function ausloggen() {
-      await supabaseClient.auth.signOut();
+      try {
+        await window.asamhSignOut();
+      } catch (error) {
+        document.getElementById("nachricht").innerText = "Abmelden fehlgeschlagen: " + error.message;
+        return;
+      }
+      localStorage.removeItem("ASAMH_CURRENT_USER");
       document.getElementById("auth-box").style.display = "block";
       document.getElementById("geheim-box").style.display = "none";
-      document.getElementById("nachricht").innerText = "";
+      document.getElementById("email").value = "";
+      document.getElementById("password").value = "";
+      document.getElementById("email").focus();
+      document.getElementById("nachricht").style.color = "green";
+      document.getElementById("nachricht").innerText = "Du bist abgemeldet. Bitte gib deine E-Mail und dein Passwort erneut ein.";
     }
     // Ansicht wechseln & direkt zur Spiele-Seite weiterleiten
     function zeigeGeheimenBereich(user) {
       const spielerName = user.email.split("@")[0];
       localStorage.setItem("ASAMH_CURRENT_USER", spielerName);
-      window.location.href = "index.html";
+      const next = new URLSearchParams(location.search).get("next");
+      const allowedNext = ["index.html", "pro.html", "pro-admin.html", "formula-racer/"];
+      window.location.href = allowedNext.includes(next) ? next : "index.html";
     }
 
     // Prüfen, ob Nutzer schon eingeloggt ist
     supabaseClient.auth.getSession().then(({ data }) => {
       if (data.session) {
         zeigeGeheimenBereich(data.session.user);
+      } else if (new URLSearchParams(location.search).has("signed-out")) {
+        document.getElementById("nachricht").style.color = "green";
+        document.getElementById("nachricht").innerText = "Du bist abgemeldet. Bitte gib deine E-Mail und dein Passwort erneut ein.";
       }
     });
   </script>

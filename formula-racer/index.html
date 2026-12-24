@@ -12,8 +12,10 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23070a0f%22/><path fill=%22%23d7ff54%22 d=%22M10 48 24 16h10l10 32H34l-2-8H20l-3 8zm13-16h7l-3-9zM48 16h7v32h-7z%22/></svg>">
     <link rel="apple-touch-icon" href="./icons/racer-icon-192.png">
     <link rel="stylesheet" href="./styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../supabase-client.js"></script>
   </head>
-  <body>
+  <body data-auth-required="true" data-login-url="../login.html">
     <main class="game-shell">
       <canvas id="world" aria-label="Three-dimensional Formula racing circuit"></canvas>
       <div class="world-tint" aria-hidden="true"></div>
@@ -23,6 +25,7 @@
         <div class="session-label"><span class="live-dot"></span><span id="session-label">NIGHT CITY GRAND PRIX</span></div>
         <button class="icon-button install-button" id="install-app" type="button" aria-label="Install ASAMH Formula Racer" title="Install game" hidden>↓</button>
         <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sound" title="Toggle sound">♫</button>
+        <button class="icon-button" type="button" data-site-logout data-login-url="../login.html" aria-label="Sign out" title="Sign out">↪</button>
       </header>
 
       <section class="menu-screen screen is-visible" id="menu-screen" aria-labelledby="menu-title">
@@ -150,18 +153,18 @@
           <p class="modal-intro">Share a challenge link. Your friend races the same circuit and AI field, then compares their time with yours.</p>
           <div class="challenge-code"><span>YOUR CHALLENGE CODE</span><strong id="challenge-code">AS-NEON-01</strong></div>
           <button class="primary-button modal-primary" id="copy-challenge" type="button"><span>COPY CHALLENGE LINK</span><b>↗</b></button>
-          <p class="fine-print">Friend challenges are asynchronous. This static version stores records in this browser only; live multiplayer and a shared online leaderboard require a server.</p>
+          <p class="fine-print">Challenges share the circuit seed. Race times are submitted to the worldwide leaderboard when you finish.</p>
         </div>
       </section>
 
       <section class="modal-layer is-hidden" id="leaderboard-modal" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
         <div class="modal-card leaderboard-modal-card">
           <button class="close-button" data-close="leaderboard-modal" type="button" aria-label="Close leaderboard">×</button>
-          <p class="eyebrow">LOCAL RECORDS / YOUR DEVICE</p>
+          <p class="eyebrow">WORLDWIDE / ALL DRIVERS</p>
           <h2 id="leaderboard-title">TIME <em>BOARD</em></h2>
           <div class="leaderboard-head"><span>POS</span><span>DRIVER</span><span>RACE TIME</span></div>
           <ol class="leaderboard-list" id="leaderboard-list"></ol>
-          <p class="fine-print">Times are saved locally in this browser. Finish a race to add your first result.</p>
+          <p class="fine-print">Each account keeps its fastest verified submission. A slower time will not replace your record.</p>
         </div>
       </section>
 
@@ -179,7 +182,7 @@
         <div class="modal-card compact-modal">
           <p class="eyebrow">CHEQUERED FLAG / CLASSIFIED</p>
           <h2 id="finish-title">RACE <em>COMPLETE</em></h2>
-          <div class="finish-result"><span id="finish-position">P4</span><strong id="finish-time">00:00.000</strong><small id="finish-note">YOUR TIME HAS BEEN SAVED LOCALLY</small></div>
+          <div class="finish-result"><span id="finish-position">P4</span><strong id="finish-time">00:00.000</strong><small id="finish-note">SUBMIT YOUR TIME TO THE WORLDWIDE BOARD</small></div>
           <label class="name-field">DRIVER NAME<input id="driver-name" maxlength="16" value="YOU" autocomplete="nickname"></label>
           <button class="primary-button modal-primary" id="save-result" type="button"><span>SAVE RESULT</span><b>↗</b></button>
           <button class="text-button" id="race-again" type="button">RACE AGAIN</button>
@@ -196,5 +199,6 @@
     </main>
     <script type="module" src="./src/boot.js"></script>
     <script type="module" src="./src/pwa.js"></script>
+    <script type="module" src="../auth-ui.js"></script>
   </body>
 </html>

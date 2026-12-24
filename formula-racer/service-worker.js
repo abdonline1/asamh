@@ -1,4 +1,4 @@
-const CACHE_NAME = "asamh-formula-racer-v2";
+const CACHE_NAME = "asamh-formula-racer-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
