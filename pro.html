@@ -20,10 +20,11 @@
       .is-hidden { display:none !important; }
     </style>
   </head>
-  <body>
+  <body data-auth-required="true" data-login-url="login.html">
     <header>
       <a class="logo" href="index.html">AS<span>AMH</span></a>
       <a class="btn" href="index.html">Zurück zu ASAMH</a>
+      <button class="btn" type="button" data-site-logout data-login-url="login.html">Abmelden</button>
     </header>
     <main class="pro-page">
       <section class="pro-card">
@@ -42,6 +43,7 @@
     </main>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-client.js"></script>
+    <script type="module" src="auth-ui.js"></script>
     <script type="module">
       const client = window.asamhSupabase;
       const state = document.querySelector("#pro-state");

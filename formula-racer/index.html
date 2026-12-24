@@ -15,7 +15,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../supabase-client.js"></script>
   </head>
-  <body>
+  <body data-auth-required="true" data-login-url="../login.html">
     <main class="game-shell">
       <canvas id="world" aria-label="Three-dimensional Formula racing circuit"></canvas>
       <div class="world-tint" aria-hidden="true"></div>
@@ -25,6 +25,7 @@
         <div class="session-label"><span class="live-dot"></span><span id="session-label">NIGHT CITY GRAND PRIX</span></div>
         <button class="icon-button install-button" id="install-app" type="button" aria-label="Install ASAMH Formula Racer" title="Install game" hidden>↓</button>
         <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sound" title="Toggle sound">♫</button>
+        <button class="icon-button" type="button" data-site-logout data-login-url="../login.html" aria-label="Sign out" title="Sign out">↪</button>
       </header>
 
       <section class="menu-screen screen is-visible" id="menu-screen" aria-labelledby="menu-title">
@@ -198,5 +199,6 @@
     </main>
     <script type="module" src="./src/boot.js"></script>
     <script type="module" src="./src/pwa.js"></script>
+    <script type="module" src="../auth-ui.js"></script>
   </body>
 </html>

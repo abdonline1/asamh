@@ -3,6 +3,28 @@ const authButton = document.querySelector("#navAuthBtn");
 const proLink = document.querySelector("#navProBtn");
 const formulaLink = document.querySelector("[data-pro-game]");
 
+async function signOutSitewide(event, button = event.currentTarget) {
+    event.preventDefault();
+    button.setAttribute("aria-busy", "true");
+    try {
+        await window.asamhSignOut();
+        const loginUrl = new URL(button.dataset.loginUrl || "login.html", location.href);
+        loginUrl.searchParams.set("signed-out", "1");
+        location.href = loginUrl.href;
+    } catch (error) {
+        console.error("Logout failed:", error);
+        alert("Abmelden ist gerade nicht möglich. Bitte versuche es erneut.");
+    } finally {
+        button.removeAttribute("aria-busy");
+    }
+}
+
+document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest("[data-site-logout]");
+    if (button) signOutSitewide(event, button);
+});
+
 async function getAccountAccess() {
     if (!client) throw new Error("Supabase konnte nicht geladen werden.");
     const { data: sessionData, error: sessionError } = await client.auth.getSession();
@@ -30,6 +52,11 @@ async function refreshHeader() {
         if (!access.session) {
             authButton.textContent = "Login";
             authButton.href = "login.html";
+            authButton.removeAttribute("data-site-logout");
+            if (proLink) {
+                proLink.textContent = "Pro";
+                proLink.removeAttribute("aria-label");
+            }
             proLink?.classList.toggle("pro-link-locked", true);
             return;
         }
@@ -37,17 +64,8 @@ async function refreshHeader() {
         const email = access.session.user.email ?? "Account";
         authButton.textContent = `👤 ${email.split("@")[0]} (Logout)`;
         authButton.href = "#";
-        authButton.onclick = async (event) => {
-            event.preventDefault();
-            const { error } = await client.auth.signOut({ scope: "local" });
-            if (error) {
-                console.error("Logout failed:", error);
-                alert("Abmelden ist gerade nicht möglich. Bitte versuche es erneut.");
-                return;
-            }
-            localStorage.removeItem("ASAMH_CURRENT_USER");
-            location.href = "login.html?signed-out=1";
-        };
+        authButton.setAttribute("data-site-logout", "");
+        authButton.dataset.loginUrl = "login.html";
         proLink?.classList.toggle("pro-link-locked", !access.isPro);
         proLink?.classList.toggle("pro-link-active", access.isPro);
         if (proLink) proLink.textContent = access.isPro ? "Pro ✓" : "Pro";
@@ -91,7 +109,12 @@ proLink?.addEventListener("click", async (event) => {
     }
 });
 
-client?.auth.onAuthStateChange(() => {
+client?.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT" && document.body.dataset.authRequired === "true") {
+        const loginUrl = new URL(document.body.dataset.loginUrl || "login.html", location.href);
+        loginUrl.searchParams.set("signed-out", "1");
+        location.replace(loginUrl.href);
+    }
     window.setTimeout(refreshHeader, 0);
 });
 refreshHeader();

@@ -14,4 +14,16 @@
             persistSession: true
         }
     });
+
+    window.asamhSupabase.auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_OUT") {
+            localStorage.removeItem("ASAMH_CURRENT_USER");
+        }
+    });
+
+    window.asamhSignOut = async () => {
+        const { error } = await window.asamhSupabase.auth.signOut({ scope: "global" });
+        if (error) throw error;
+        localStorage.removeItem("ASAMH_CURRENT_USER");
+    };
 })();
