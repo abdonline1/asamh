@@ -54,7 +54,7 @@
     <input type="password" id="password" placeholder="Passwort (mind. 6 Zeichen)">
     <button class="btn-login" onclick="einloggen()">Einloggen</button>
     <button class="btn-reg" onclick="registrieren()">Neuen Account erstellen</button>
-    <p id="nachricht" style="color: red;"></p>
+    <p id="nachricht" style="color: red;" role="status" aria-live="polite"></p>
   </div>
 
   <!-- 2. GEHEIMER BEREICH (NUR WENN EINGELOGGT) -->
@@ -99,10 +99,19 @@
 
     // Ausloggen
     async function ausloggen() {
-      await supabaseClient.auth.signOut();
+      const { error } = await supabaseClient.auth.signOut({ scope: "local" });
+      if (error) {
+        document.getElementById("nachricht").innerText = "Abmelden fehlgeschlagen: " + error.message;
+        return;
+      }
+      localStorage.removeItem("ASAMH_CURRENT_USER");
       document.getElementById("auth-box").style.display = "block";
       document.getElementById("geheim-box").style.display = "none";
-      document.getElementById("nachricht").innerText = "";
+      document.getElementById("email").value = "";
+      document.getElementById("password").value = "";
+      document.getElementById("email").focus();
+      document.getElementById("nachricht").style.color = "green";
+      document.getElementById("nachricht").innerText = "Du bist abgemeldet. Bitte gib deine E-Mail und dein Passwort erneut ein.";
     }
     // Ansicht wechseln & direkt zur Spiele-Seite weiterleiten
     function zeigeGeheimenBereich(user) {
@@ -117,6 +126,9 @@
     supabaseClient.auth.getSession().then(({ data }) => {
       if (data.session) {
         zeigeGeheimenBereich(data.session.user);
+      } else if (new URLSearchParams(location.search).has("signed-out")) {
+        document.getElementById("nachricht").style.color = "green";
+        document.getElementById("nachricht").innerText = "Du bist abgemeldet. Bitte gib deine E-Mail und dein Passwort erneut ein.";
       }
     });
   </script>

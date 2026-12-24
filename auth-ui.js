@@ -39,13 +39,14 @@ async function refreshHeader() {
         authButton.href = "#";
         authButton.onclick = async (event) => {
             event.preventDefault();
-            const { error } = await client.auth.signOut();
+            const { error } = await client.auth.signOut({ scope: "local" });
             if (error) {
                 console.error("Logout failed:", error);
                 alert("Abmelden ist gerade nicht möglich. Bitte versuche es erneut.");
                 return;
             }
-            location.reload();
+            localStorage.removeItem("ASAMH_CURRENT_USER");
+            location.href = "login.html?signed-out=1";
         };
         proLink?.classList.toggle("pro-link-locked", !access.isPro);
         proLink?.classList.toggle("pro-link-active", access.isPro);
